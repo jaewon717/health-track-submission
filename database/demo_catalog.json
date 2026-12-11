@@ -1,0 +1,125 @@
+{
+  "description": "실행 검증용 가상 음식·운동 데이터입니다. 실제 음식 영양성분과 MET 자료가 아닙니다.",
+  "foods": [
+    {
+      "food_id": 101,
+      "food_name": "검증용 곡류 A",
+      "category": "grain",
+      "calories_per_100g": 330,
+      "carb_per_100g": 70,
+      "protein_per_100g": 8,
+      "fat_per_100g": 2
+    },
+    {
+      "food_id": 102,
+      "food_name": "검증용 단백질 A",
+      "category": "protein",
+      "calories_per_100g": 139,
+      "carb_per_100g": 0,
+      "protein_per_100g": 28,
+      "fat_per_100g": 3
+    },
+    {
+      "food_id": 103,
+      "food_name": "검증용 채소 A",
+      "category": "vegetable",
+      "calories_per_100g": 36.5,
+      "carb_per_100g": 6,
+      "protein_per_100g": 2,
+      "fat_per_100g": 0.5
+    },
+    {
+      "food_id": 104,
+      "food_name": "검증용 지방 A",
+      "category": "fat",
+      "calories_per_100g": 562,
+      "carb_per_100g": 10,
+      "protein_per_100g": 18,
+      "fat_per_100g": 50
+    },
+    {
+      "food_id": 105,
+      "food_name": "검증용 혼합 A",
+      "category": "mixed",
+      "calories_per_100g": 260,
+      "carb_per_100g": 35,
+      "protein_per_100g": 12,
+      "fat_per_100g": 8
+    },
+    {
+      "food_id": 106,
+      "food_name": "검증용 제한 A",
+      "category": "mixed",
+      "calories_per_100g": 274,
+      "carb_per_100g": 40,
+      "protein_per_100g": 6,
+      "fat_per_100g": 10
+    }
+  ],
+  "exercises": [
+    {
+      "template_id": 1,
+      "exercise_name": "검증용 diet cardio",
+      "exercise_type": "cardio",
+      "target_muscle": "전신",
+      "goal_type": "diet",
+      "met_value": 6.0
+    },
+    {
+      "template_id": 2,
+      "exercise_name": "검증용 diet weight",
+      "exercise_type": "weight",
+      "target_muscle": "전신",
+      "goal_type": "diet",
+      "met_value": 5.0
+    },
+    {
+      "template_id": 3,
+      "exercise_name": "검증용 bulk cardio",
+      "exercise_type": "cardio",
+      "target_muscle": "전신",
+      "goal_type": "bulk",
+      "met_value": 6.0
+    },
+    {
+      "template_id": 4,
+      "exercise_name": "검증용 bulk weight",
+      "exercise_type": "weight",
+      "target_muscle": "전신",
+      "goal_type": "bulk",
+      "met_value": 5.0
+    },
+    {
+      "template_id": 5,
+      "exercise_name": "검증용 maintain cardio",
+      "exercise_type": "cardio",
+      "target_muscle": "전신",
+      "goal_type": "maintain",
+      "met_value": 6.0
+    },
+    {
+      "template_id": 6,
+      "exercise_name": "검증용 maintain weight",
+      "exercise_type": "weight",
+      "target_muscle": "전신",
+      "goal_type": "maintain",
+      "met_value": 5.0
+    },
+    {
+      "template_id": 7,
+      "exercise_name": "검증용 lean_mass cardio",
+      "exercise_type": "cardio",
+      "target_muscle": "전신",
+      "goal_type": "lean_mass",
+      "met_value": 6.0
+    },
+    {
+      "template_id": 8,
+      "exercise_name": "검증용 lean_mass weight",
+      "exercise_type": "weight",
+      "target_muscle": "전신",
+      "goal_type": "lean_mass",
+      "met_value": 5.0
+    }
+  ]
+}

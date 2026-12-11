@@ -1,0 +1,20 @@
+{
+  "source_url": "https://www.data.go.kr/data/15100064/standard.do",
+  "download_scope": "공개 그리드 다운로드 50000건, 전국 전체 데이터가 아님",
+  "accepted": 31061,
+  "excluded": {
+    "unsupported_basis": 9347,
+    "missing_nutrients": 9591,
+    "invalid_nutrients": 1
+  },
+  "duplicate_rows": 0,
+  "gram_basis_only": true,
+  "source_files": {
+    "foods-1.json": "67368fc1b9c77a34a84b782d2687fff4bcfe18c49baa74b8bba7922dcb996df3",
+    "foods-2.json": "0e13a81c2b773e11d07fe9e1193a751b2ccf255f82d02ac024f33fc9db28f730",
+    "foods-3.json": "9d31114a9b7711b5e1bbe10318e390f680e214519a4166d44f11d01b579269e7",
+    "foods-4.json": "f359d39fed867cf9fa70138e7cd618b331eef2f674a82e832b4c1cd9754fd93c",
+    "foods-5.json": "52660c25adc2c98b2f7fed365c035284a4724c39becd42840de002c17f1ad1da"
+  },
+  "exercise_note": "동작명·장비·부위는 프로젝트 분류. MET는 개별 종목 실측치가 아니라 일반 저항운동/맨몸운동 활동 분류의 추정값."
+}

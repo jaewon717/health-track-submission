@@ -1,0 +1,23 @@
+{
+  "description": "일상 식단 보완 식품. 영양성분은 원자료의 가식부 100g 기준.",
+  "foods": [
+    {
+      "food_id": 2000000904,
+      "food_name": "바나나",
+      "category": "과일",
+      "calories_per_100g": 89,
+      "carb_per_100g": 22.84,
+      "protein_per_100g": 1.09,
+      "fat_per_100g": 0.33,
+      "source_id": "USDA:SR27:09040",
+      "source_url": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR27/reports/sr27fg09.pdf",
+      "original_name": "Bananas, raw",
+      "market": "US",
+      "serving_g": 118,
+      "source_date": "2014-08",
+      "is_demo": false,
+      "is_active": true
+    }
+  ],
+  "exercises": []
+}

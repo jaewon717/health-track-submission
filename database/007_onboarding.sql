@@ -1,0 +1,11 @@
+PRAGMA foreign_keys = ON;
+BEGIN IMMEDIATE;
+CREATE TABLE OnboardingProfile (
+ user_id INTEGER PRIMARY KEY REFERENCES "User"(user_id) ON DELETE CASCADE,
+ settings TEXT NOT NULL DEFAULT '{}',
+ draft TEXT,
+ step INTEGER NOT NULL DEFAULT 0 CHECK(step BETWEEN 0 AND 11),
+ completed BOOLEAN NOT NULL DEFAULT 0 CHECK(completed IN (0,1))
+);
+PRAGMA user_version = 6;
+COMMIT;

@@ -1,0 +1,66 @@
+{
+  "description": "계단식 운동기구 기록용 추가 종목. 강도와 휴식에 따라 실제 소모량은 다릅니다.",
+  "foods": [],
+  "exercises": [
+    {
+      "template_id": 7000,
+      "exercise_name": "천국의 계단 (스텝밀)",
+      "exercise_type": "cardio",
+      "target_muscle": "하체",
+      "goal_type": "diet",
+      "met_value": 9.3,
+      "exercise_key": "stair_treadmill",
+      "equipment": "machine",
+      "movement_pattern": "cardio",
+      "source_id": "COMPENDIUM2024:02065",
+      "source_url": "https://pacompendium.com/conditioning-exercise/",
+      "is_demo": false,
+      "is_active": true
+    },
+    {
+      "template_id": 7001,
+      "exercise_name": "천국의 계단 (스텝밀)",
+      "exercise_type": "cardio",
+      "target_muscle": "하체",
+      "goal_type": "bulk",
+      "met_value": 9.3,
+      "exercise_key": "stair_treadmill",
+      "equipment": "machine",
+      "movement_pattern": "cardio",
+      "source_id": "COMPENDIUM2024:02065",
+      "source_url": "https://pacompendium.com/conditioning-exercise/",
+      "is_demo": false,
+      "is_active": true
+    },
+    {
+      "template_id": 7002,
+      "exercise_name": "천국의 계단 (스텝밀)",
+      "exercise_type": "cardio",
+      "target_muscle": "하체",
+      "goal_type": "maintain",
+      "met_value": 9.3,
+      "exercise_key": "stair_treadmill",
+      "equipment": "machine",
+      "movement_pattern": "cardio",
+      "source_id": "COMPENDIUM2024:02065",
+      "source_url": "https://pacompendium.com/conditioning-exercise/",
+      "is_demo": false,
+      "is_active": true
+    },
+    {
+      "template_id": 7003,
+      "exercise_name": "천국의 계단 (스텝밀)",
+      "exercise_type": "cardio",
+      "target_muscle": "하체",
+      "goal_type": "lean_mass",
+      "met_value": 9.3,
+      "exercise_key": "stair_treadmill",
+      "equipment": "machine",
+      "movement_pattern": "cardio",
+      "source_id": "COMPENDIUM2024:02065",
+      "source_url": "https://pacompendium.com/conditioning-exercise/",
+      "is_demo": false,
+      "is_active": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "food_source": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "dataset": "USDA SR Legacy April 2018",
+  "archive_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "nutrient_units": "kcal and g per 100g edible portion",
+  "nutrient_ids": {
+    "1008": "calories_per_100g",
+    "1003": "protein_per_100g",
+    "1004": "fat_per_100g",
+    "1005": "carb_per_100g"
+  },
+  "food_count": 7793,
+  "exercise_count": 40,
+  "distinct_exercise_codes": 10,
+  "exercise_sources": [
+    "https://pacompendium.com/conditioning-exercise/",
+    "https://pacompendium.com/walking/",
+    "https://pacompendium.com/running/"
+  ],
+  "food_license": "USDA FoodData Central public domain; https://fdc.nal.usda.gov/faq/",
+  "editorial_fields": [
+    "Korean search aliases",
+    "target_muscle",
+    "goal_type"
+  ],
+  "excluded": "Rows missing energy, protein, fat or carbohydrate are omitted, not filled with zero."
+}
