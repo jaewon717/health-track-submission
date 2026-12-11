@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: healthtrack-api
+    runtime: python
+    rootDir: .
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/start_backend.py
+    healthCheckPath: /health
+    disk:
+      name: healthtrack-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.14
+      - key: DATABASE_PATH
+        value: /var/data/healthtrack.sqlite3
+      - key: HEALTHTRACK_DATA_DIR
+        value: /var/data
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: PASSWORD_RESET_DEMO_MODE
+        value: "0"

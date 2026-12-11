@@ -1,0 +1,53 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+__MACOSX/
+._*
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Dependencies and Python caches
+node_modules/
+.vercel/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Generated output, test caches and logs
+dist/
+build/
+coverage/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.pem
+*.p12
+*.pfx
+
+# Stage 1 local SQLite files and journal files
+backend/instance/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+instance/
+*.bak
+
+# Extracted public catalog files (tracked as compressed archives)
+database/master_catalog.json
+database/domestic_catalog.json
