@@ -1,0 +1,3239 @@
+{
+  "started_at": "2026-10-14T03:01:12.052815+00:00",
+  "reference_date": "2026-10-13",
+  "transport": "real HTTP loopback / Werkzeug",
+  "python": "3.12.14",
+  "requests": [
+    {
+      "name": "서버 확인",
+      "method": "GET",
+      "path": "/health",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "status": "ok"
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:47 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "16",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "회원가입",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "request_body": {
+        "email": "completion@example.com",
+        "password": "[REDACTED]",
+        "name": "통합 검증"
+      },
+      "request_headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "email": "completion@example.com",
+        "message": "회원가입 성공",
+        "name": "통합 검증",
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "132",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "로그인",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "email": "completion@example.com",
+        "password": "[REDACTED]",
+        "name": "통합 검증"
+      },
+      "request_headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "expires_in": 3600,
+        "message": "로그인 성공",
+        "token_type": "Bearer",
+        "user": {
+          "created_at": "2026-10-14T03:01:48.042416Z",
+          "email": "completion@example.com",
+          "name": "통합 검증",
+          "user_id": 1
+        }
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "549",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "프로필",
+      "method": "GET",
+      "path": "/api/users/profile",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "created_at": "2026-10-14T03:01:48.042416Z",
+        "email": "completion@example.com",
+        "name": "통합 검증",
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "125",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "신규 회원 대시보드",
+      "method": "GET",
+      "path": "/api/dashboard/summary",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "message": "신체정보·활동량·목표 설정을 완료해 주세요.",
+        "missing_fields": [
+          "body_composition",
+          "activity_level",
+          "goal"
+        ],
+        "ready": false,
+        "recommended_calories": null,
+        "today": "2026-10-13",
+        "today_calories_burned": 0,
+        "today_calories_intake": 0,
+        "today_exercise_count": 0,
+        "weekly_goal_achievement": {
+          "calorie": null,
+          "exercise": null,
+          "nutrition": null
+        },
+        "weight_change_7days": null
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "444",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "신규 회원 칼로리",
+      "method": "GET",
+      "path": "/api/nutrition/recommended-calories",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "activity_level": null,
+        "adjustment": null,
+        "bmr": null,
+        "calorie_adjustment": null,
+        "goal_type": null,
+        "message": "신체정보·활동량·목표 설정을 완료해 주세요.",
+        "missing_fields": [
+          "body_composition",
+          "activity_level",
+          "goal"
+        ],
+        "ready": false,
+        "recommended_calories": null,
+        "tdee": null
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "349",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "이전 체성분",
+      "method": "POST",
+      "path": "/api/body-composition",
+      "request_body": {
+        "height": 175,
+        "weight": 75,
+        "body_fat_rate": 20,
+        "muscle_mass": 32,
+        "age": 24,
+        "sex": "male",
+        "measured_date": "2026-10-07"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "age": 24,
+        "bmi": 24.49,
+        "body_fat_rate": 20.0,
+        "body_id": 1,
+        "fat_mass": 15.0,
+        "height": 175.0,
+        "lean_mass": 60.0,
+        "measured_date": "2026-10-07",
+        "message": "체성분이 저장되었습니다.",
+        "muscle_mass": 32.0,
+        "sex": "male",
+        "user_id": 1,
+        "weight": 75.0
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "272",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "현재 체성분",
+      "method": "POST",
+      "path": "/api/body-composition",
+      "request_body": {
+        "height": 175,
+        "weight": 74,
+        "body_fat_rate": 19,
+        "muscle_mass": 32.5,
+        "age": 24,
+        "sex": "male",
+        "measured_date": "2026-10-13"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "age": 24,
+        "bmi": 24.16,
+        "body_fat_rate": 19.0,
+        "body_id": 2,
+        "fat_mass": 14.06,
+        "height": 175.0,
+        "lean_mass": 59.94,
+        "measured_date": "2026-10-13",
+        "message": "체성분이 저장되었습니다.",
+        "muscle_mass": 32.5,
+        "sex": "male",
+        "user_id": 1,
+        "weight": 74.0
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "274",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "목표",
+      "method": "POST",
+      "path": "/api/goals",
+      "request_body": {
+        "goal_type": "diet",
+        "target_weight": 68,
+        "start_date": "2026-10-01",
+        "end_date": "2026-12-31",
+        "weekly_exercise_target": 3
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "end_date": "2026-12-31",
+        "goal_id": 1,
+        "goal_type": "diet",
+        "message": "목표가 저장되었습니다.",
+        "start_date": "2026-10-01",
+        "target_weight": 68.0,
+        "user_id": 1,
+        "weekly_exercise_target": 3
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "218",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "활동량 자동 BMR",
+      "method": "POST",
+      "path": "/api/activity",
+      "request_body": {
+        "activity_level": "moderate"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "activity_factor": 1.55,
+        "activity_id": 1,
+        "activity_level": "moderate",
+        "bmr": 1783.32,
+        "message": "활동량과 자동 계산 BMR이 저장되었습니다.",
+        "tdee": 2764.15,
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "227",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "체성분 조회",
+      "method": "GET",
+      "path": "/api/body-composition?limit=6",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "records": [
+          {
+            "age": 24,
+            "bmi": 24.16,
+            "body_fat_rate": 19.0,
+            "body_id": 2,
+            "changes": {
+              "body_fat_rate": -1.0,
+              "muscle_mass": 0.5,
+              "weight": -1.0
+            },
+            "fat_change": -1.0,
+            "fat_mass": 14.06,
+            "height": 175.0,
+            "lean_mass": 59.94,
+            "measured_date": "2026-10-13",
+            "muscle_mass": 32.5,
+            "sex": "male",
+            "user_id": 1,
+            "weight": 74.0,
+            "weight_change": -1.0
+          },
+          {
+            "age": 24,
+            "bmi": 24.49,
+            "body_fat_rate": 20.0,
+            "body_id": 1,
+            "changes": {
+              "body_fat_rate": null,
+              "muscle_mass": null,
+              "weight": null
+            },
+            "fat_change": null,
+            "fat_mass": 15.0,
+            "height": 175.0,
+            "lean_mass": 60.0,
+            "measured_date": "2026-10-07",
+            "muscle_mass": 32.0,
+            "sex": "male",
+            "user_id": 1,
+            "weight": 75.0,
+            "weight_change": null
+          }
+        ],
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "619",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "자동 칼로리",
+      "method": "GET",
+      "path": "/api/nutrition/recommended-calories",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "activity_factor": 1.55,
+        "activity_level": "moderate",
+        "adjustment": -400,
+        "bmr": 1783.32,
+        "bmr_formula": "revised_harris_benedict_1984",
+        "calorie_adjustment": "-400 kcal",
+        "goal_type": "diet",
+        "missing_fields": [],
+        "ready": true,
+        "recommended_calories": 2364.15,
+        "source_body_id": 2,
+        "tdee": 2764.15
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "280",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "영양소 목표",
+      "method": "GET",
+      "path": "/api/nutrition/nutrient-goals",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "carb_g": 354.43,
+        "carb_kcal": 1417.72,
+        "fat_g": 52.54,
+        "fat_kcal": 472.83,
+        "protein_g": 118.4,
+        "protein_kcal": 473.6,
+        "target_calories": 2364.15
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "135",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "실제 음식 검색",
+      "method": "GET",
+      "path": "/api/foods/search?query=chicken&limit=5",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "items": [
+          {
+            "brand": null,
+            "calories_per_100g": 273.0,
+            "carb_per_100g": 27.97,
+            "category": "Fast Foods",
+            "fat_per_100g": 13.21,
+            "food_id": 173305,
+            "food_name": "McDONALD'S, McCHICKEN Sandwich",
+            "is_active": true,
+            "is_demo": false,
+            "market": null,
+            "original_name": "McDONALD'S, McCHICKEN Sandwich",
+            "protein_per_100g": 10.43,
+            "serving_g": null,
+            "source_date": null,
+            "source_id": "FDC:173305",
+            "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+          },
+          {
+            "brand": null,
+            "calories_per_100g": 240.0,
+            "carb_per_100g": 30.95,
+            "category": "Fast Foods",
+            "fat_per_100g": 8.46,
+            "food_id": 173306,
+            "food_name": "McDONALD'S, McCHICKEN Sandwich (without mayonnaise)",
+            "is_active": true,
+            "is_demo": false,
+            "market": null,
+            "original_name": "McDONALD'S, McCHICKEN Sandwich (without mayonnaise)",
+            "protein_per_100g": 11.08,
+            "serving_g": null,
+            "source_date": null,
+            "source_id": "FDC:173306",
+            "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+          },
+          {
+            "brand": null,
+            "calories_per_100g": 252.0,
+            "carb_per_100g": 17.56,
+            "category": "Poultry Products",
+            "fat_per_100g": 12.89,
+            "food_id": 171514,
+            "food_name": "닭가슴살 닭고기 가슴살 | Chicken breast tenders, breaded, cooked, microwaved",
+            "is_active": true,
+            "is_demo": false,
+            "market": null,
+            "original_name": "Chicken breast tenders, breaded, cooked, microwaved",
+            "protein_per_100g": 16.35,
+            "serving_g": null,
+            "source_date": null,
+            "source_id": "FDC:171514",
+            "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+          },
+          {
+            "brand": null,
+            "calories_per_100g": 263.0,
+            "carb_per_100g": 15.01,
+            "category": "Poultry Products",
+            "fat_per_100g": 15.75,
+            "food_id": 171515,
+            "food_name": "닭가슴살 닭고기 가슴살 | Chicken breast tenders, breaded, uncooked",
+            "is_active": true,
+            "is_demo": false,
+            "market": null,
+            "original_name": "Chicken breast tenders, breaded, uncooked",
+            "protein_per_100g": 14.73,
+            "serving_g": null,
+            "source_date": null,
+            "source_id": "FDC:171515",
+            "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+          },
+          {
+            "brand": null,
+            "calories_per_100g": 98.0,
+            "carb_per_100g": 2.92,
+            "category": "Sausages and Luncheon Meats",
+            "fat_per_100g": 1.86,
+            "food_id": 173874,
+            "food_name": "닭가슴살 닭고기 가슴살 | Chicken breast, deli, rotisserie seasoned, sliced, prepackaged",
+            "is_active": true,
+            "is_demo": false,
+            "market": null,
+            "original_name": "Chicken breast, deli, rotisserie seasoned, sliced, prepackaged",
+            "protein_per_100g": 17.4,
+            "serving_g": null,
+            "source_date": null,
+            "source_id": "FDC:173874",
+            "source_url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+          }
+        ],
+        "limit": 5,
+        "page": 1,
+        "query": "chicken",
+        "total": 394
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "2715",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "국내 상품 검색",
+      "method": "GET",
+      "path": "/api/foods/search?market=KR&query=%ED%96%87%EB%B0%98",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "items": [
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOMCAMPUS",
+            "calories_per_100g": 150.0,
+            "carb_per_100g": 33.33,
+            "category": "가공식품",
+            "fat_per_100g": 0.71,
+            "food_id": 434441934,
+            "food_name": "햇반",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반",
+            "protein_per_100g": 2.38,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5470",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)",
+            "calories_per_100g": 150.0,
+            "carb_per_100g": 33.33,
+            "category": "가공식품",
+            "fat_per_100g": 0.71,
+            "food_id": 669518516,
+            "food_name": "햇반",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반",
+            "protein_per_100g": 2.38,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-6281",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)",
+            "calories_per_100g": 150.0,
+            "carb_per_100g": 33.33,
+            "category": "가공식품",
+            "fat_per_100g": 0.71,
+            "food_id": 741804172,
+            "food_name": "햇반",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반",
+            "protein_per_100g": 2.38,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-2924",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 170.0,
+            "carb_per_100g": 36.0,
+            "category": "가공식품",
+            "fat_per_100g": 0.8,
+            "food_id": 1049229165,
+            "food_name": "햇반 12곡밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 12곡밥",
+            "protein_per_100g": 4.0,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-4842",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOM CAMPUS",
+            "calories_per_100g": 169.0,
+            "carb_per_100g": 31.91,
+            "category": "가공식품",
+            "fat_per_100g": 3.33,
+            "food_id": 385365686,
+            "food_name": "햇반 곤드레나물밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 곤드레나물밥",
+            "protein_per_100g": 2.86,
+            "serving_g": 420.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-6349",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOMCAMPUS",
+            "calories_per_100g": 157.0,
+            "carb_per_100g": 35.24,
+            "category": "가공식품",
+            "fat_per_100g": 0.43,
+            "food_id": 236298369,
+            "food_name": "햇반 골든퀸쌀밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 골든퀸쌀밥",
+            "protein_per_100g": 2.86,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5471",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 157.0,
+            "carb_per_100g": 34.29,
+            "category": "가공식품",
+            "fat_per_100g": 1.05,
+            "food_id": 1701965884,
+            "food_name": "햇반 구수한발아현미밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 구수한발아현미밥",
+            "protein_per_100g": 2.86,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5664",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 150.0,
+            "carb_per_100g": 33.33,
+            "category": "가공식품",
+            "fat_per_100g": 0.52,
+            "food_id": 1628358610,
+            "food_name": "햇반 구수한잡곡밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 구수한잡곡밥",
+            "protein_per_100g": 2.86,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5956",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 150.0,
+            "carb_per_100g": 33.81,
+            "category": "가공식품",
+            "fat_per_100g": 0.43,
+            "food_id": 869153617,
+            "food_name": "햇반 구수한흑미밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 구수한흑미밥",
+            "protein_per_100g": 2.86,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5957",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOMCAMPUS3동",
+            "calories_per_100g": 73.0,
+            "carb_per_100g": 12.86,
+            "category": "가공식품",
+            "fat_per_100g": 1.05,
+            "food_id": 466127985,
+            "food_name": "햇반 귀리소고기죽",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 귀리소고기죽",
+            "protein_per_100g": 2.86,
+            "serving_g": 420.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-5958",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주) 진천 BLOSSOM CAMPUS 3동",
+            "calories_per_100g": 48.0,
+            "carb_per_100g": 8.81,
+            "category": "가공식품",
+            "fat_per_100g": 0.55,
+            "food_id": 199585013,
+            "food_name": "햇반 누룽지닭백숙죽",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 누룽지닭백숙죽",
+            "protein_per_100g": 1.91,
+            "serving_g": 420.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-205020300-2120",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 105.0,
+            "carb_per_100g": 24.0,
+            "category": "가공식품",
+            "fat_per_100g": 0.9,
+            "food_id": 1358881225,
+            "food_name": "햇반 렌틸콩퀴노아곤약밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 렌틸콩퀴노아곤약밥",
+            "protein_per_100g": 2.0,
+            "serving_g": 150.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-3849",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOMCAMPUS3동",
+            "calories_per_100g": 139.0,
+            "carb_per_100g": 30.0,
+            "category": "가공식품",
+            "fat_per_100g": 1.32,
+            "food_id": 1219228160,
+            "food_name": "햇반 렌틸콩현미밥+",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 렌틸콩현미밥+",
+            "protein_per_100g": 5.79,
+            "serving_g": 190.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-4843",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주) 진천 BLOSSOM CAMPUS 3동",
+            "calories_per_100g": 118.0,
+            "carb_per_100g": 22.11,
+            "category": "가공식품",
+            "fat_per_100g": 1.58,
+            "food_id": 383626812,
+            "food_name": "햇반 루피니빈잡곡밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 루피니빈잡곡밥",
+            "protein_per_100g": 6.32,
+            "serving_g": 190.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-6350",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOM CAMPUS",
+            "calories_per_100g": 168.0,
+            "carb_per_100g": 30.5,
+            "category": "가공식품",
+            "fat_per_100g": 3.5,
+            "food_id": 213430223,
+            "food_name": "햇반 만능김치볶음밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 만능김치볶음밥",
+            "protein_per_100g": 3.5,
+            "serving_g": 400.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-4462",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "(주)아인츠푸드",
+            "calories_per_100g": 355.0,
+            "carb_per_100g": 40.17,
+            "category": "가공식품",
+            "fat_per_100g": 18.8,
+            "food_id": 214870497,
+            "food_name": "햇반 밥알크림빵",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 밥알크림빵",
+            "protein_per_100g": 5.98,
+            "serving_g": 117.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P101-430000400-0203",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주) 진천 BLOSSOM CAMPUS 3동",
+            "calories_per_100g": 55.0,
+            "carb_per_100g": 11.0,
+            "category": "가공식품",
+            "fat_per_100g": 0.7,
+            "food_id": 721265809,
+            "food_name": "햇반 버섯야채죽",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 버섯야채죽",
+            "protein_per_100g": 1.0,
+            "serving_g": 280.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-205020300-1843",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 115.0,
+            "carb_per_100g": 26.0,
+            "category": "가공식품",
+            "fat_per_100g": 1.1,
+            "food_id": 541726878,
+            "food_name": "햇반 병아리콩퀴노아곤약밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 병아리콩퀴노아곤약밥",
+            "protein_per_100g": 2.0,
+            "serving_g": 150.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-3850",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당주식회사",
+            "calories_per_100g": 170.0,
+            "carb_per_100g": 33.0,
+            "category": "가공식품",
+            "fat_per_100g": 2.0,
+            "food_id": 1157406923,
+            "food_name": "햇반 서리태흑미밥",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 서리태흑미밥",
+            "protein_per_100g": 5.0,
+            "serving_g": 210.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-201020300-3851",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          },
+          {
+            "brand": "씨제이제일제당(주)진천BLOSSOMCAMPUS3동",
+            "calories_per_100g": 56.0,
+            "carb_per_100g": 9.33,
+            "category": "가공식품",
+            "fat_per_100g": 1.16,
+            "food_id": 1437497510,
+            "food_name": "햇반 소고기죽",
+            "is_active": true,
+            "is_demo": false,
+            "market": "KR",
+            "original_name": "햇반 소고기죽",
+            "protein_per_100g": 2.24,
+            "serving_g": 268.0,
+            "source_date": "2026-09-29",
+            "source_id": "KR:P123-205020300-2212",
+            "source_url": "https://www.data.go.kr/data/15100064/standard.do"
+          }
+        ],
+        "limit": 20,
+        "page": 1,
+        "query": "햇반",
+        "total": 121
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "11035",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "선호 등록",
+      "method": "POST",
+      "path": "/api/food-preferences",
+      "request_body": {
+        "preferences": [
+          {
+            "food_id": 434441934,
+            "pref_type": "P"
+          }
+        ]
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "message": "음식 선호 정보가 저장되었습니다.",
+        "saved_count": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:48 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "119",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "식단 추천",
+      "method": "POST",
+      "path": "/api/meal-recommendations/generate",
+      "request_body": {
+        "date": "2026-10-13"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "allergy_notice": "등록한 음식 ID를 제외합니다. 원재료·교차오염 정보는 제공하지 않으므로 제품 표시사항을 확인해 주세요.",
+        "date": "2026-10-13",
+        "meals": {
+          "breakfast": {
+            "calories": 591.01,
+            "carbs": 90.13,
+            "fat": 14.0,
+            "foods": [
+              "떡국",
+              "콩국수"
+            ],
+            "items": [
+              {
+                "amount": 321.2,
+                "food_id": 816482045,
+                "food_name": "떡국"
+              },
+              {
+                "amount": 321.2,
+                "food_id": 223055605,
+                "food_name": "콩국수"
+              }
+            ],
+            "protein": 25.82,
+            "target_calories": 591.04
+          },
+          "dinner": {
+            "calories": 709.32,
+            "carbs": 108.17,
+            "fat": 16.81,
+            "foods": [
+              "떡국",
+              "콩국수"
+            ],
+            "items": [
+              {
+                "amount": 385.5,
+                "food_id": 816482045,
+                "food_name": "떡국"
+              },
+              {
+                "amount": 385.5,
+                "food_id": 223055605,
+                "food_name": "콩국수"
+              }
+            ],
+            "protein": 30.99,
+            "target_calories": 709.25
+          },
+          "lunch": {
+            "calories": 827.45,
+            "carbs": 126.19,
+            "fat": 19.61,
+            "foods": [
+              "떡국",
+              "콩국수"
+            ],
+            "items": [
+              {
+                "amount": 449.7,
+                "food_id": 816482045,
+                "food_name": "떡국"
+              },
+              {
+                "amount": 449.7,
+                "food_id": 223055605,
+                "food_name": "콩국수"
+              }
+            ],
+            "protein": 36.16,
+            "target_calories": 827.45
+          },
+          "snack": {
+            "calories": 236.44,
+            "carbs": 36.06,
+            "fat": 5.6,
+            "foods": [
+              "떡국",
+              "콩국수"
+            ],
+            "items": [
+              {
+                "amount": 128.5,
+                "food_id": 816482045,
+                "food_name": "떡국"
+              },
+              {
+                "amount": 128.5,
+                "food_id": 223055605,
+                "food_name": "콩국수"
+              }
+            ],
+            "protein": 10.33,
+            "target_calories": 236.42
+          }
+        },
+        "recommendation_id": 1,
+        "recommendation_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "target_calories": 2364.15,
+        "total_calories": 2364.22
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "1573",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "치트데이 식단 기록",
+      "method": "POST",
+      "path": "/api/meal-logs",
+      "request_body": {
+        "food_id": 434441934,
+        "amount": 200,
+        "meal_date": "2026-10-13",
+        "meal_type": "lunch",
+        "is_cheat_day": true
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "amount": 200.0,
+        "calories": 300.0,
+        "food_id": 434441934,
+        "is_cheat_day": true,
+        "meal_date": "2026-10-13",
+        "meal_log_id": 1,
+        "meal_type": "lunch",
+        "message": "식단이 기록되었습니다.",
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "222",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "식단 조회",
+      "method": "GET",
+      "path": "/api/meal-logs?date=2026-10-13",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "date": "2026-10-13",
+        "logs": [
+          {
+            "amount": 200.0,
+            "calories": 300.0,
+            "carbs": 66.66,
+            "fat": 1.42,
+            "food_id": 434441934,
+            "food_name": "햇반",
+            "is_cheat_day": true,
+            "meal_date": "2026-10-13",
+            "meal_log_id": 1,
+            "meal_type": "lunch",
+            "protein": 4.76,
+            "user_id": 1
+          }
+        ],
+        "total_calories": 300.0,
+        "total_carbs": 66.66,
+        "total_fat": 1.42,
+        "total_protein": 4.76
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "326",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "치트데이 안내",
+      "method": "GET",
+      "path": "/api/nutrition/cheat-day?date=2026-10-13",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "allowed_calories_max": 3178.77,
+        "allowed_calories_min": 2764.15,
+        "calories_intake": 300.0,
+        "cheat_days_last_7days": 1,
+        "date": "2026-10-13",
+        "guidance": [
+          "단백질 목표를 유지하고 식사량을 기록해 주세요.",
+          "하루 허용 열량은 이미 먹은 식사를 포함한 총량입니다."
+        ],
+        "protein_target_g": 118.4,
+        "ready": true,
+        "recommended_max_days": 1,
+        "warning_threshold": 3316.98,
+        "warnings": []
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "524",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "운동 검색",
+      "method": "GET",
+      "path": "/api/exercises/search?query=%EA%B1%B7%EA%B8%B0",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "items": [
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17190",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1000
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "bulk",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17190",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1100
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "maintain",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17190",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1200
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "lean_mass",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17190",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1300
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "빠른 평지 걷기 (약 5.6~6.3km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 4.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17200",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1001
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "빠른 평지 걷기 (약 5.6~6.3km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "bulk",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 4.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17200",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1101
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "빠른 평지 걷기 (약 5.6~6.3km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "maintain",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 4.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17200",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1201
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "빠른 평지 걷기 (약 5.6~6.3km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "lean_mass",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 4.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17200",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1301
+          }
+        ],
+        "limit": 20,
+        "page": 1,
+        "query": "걷기",
+        "total": 8
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "3079",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "운동 추천",
+      "method": "GET",
+      "path": "/api/exercise-recommendations",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "goal_type": "diet",
+        "recommendations": [
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17190",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1000
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "빠른 평지 걷기 (약 5.6~6.3km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 4.8,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:17200",
+            "source_url": "https://pacompendium.com/walking/",
+            "target_muscle": "하체",
+            "template_id": 1001
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "조깅 (자율 속도)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 7.5,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:12020",
+            "source_url": "https://pacompendium.com/running/",
+            "target_muscle": "전신",
+            "template_id": 1002
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "달리기 (약 8.0~8.4km/h)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 8.5,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:12030",
+            "source_url": "https://pacompendium.com/running/",
+            "target_muscle": "전신",
+            "template_id": 1003
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "일립티컬 (중간 강도)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 5.0,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02048",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "전신",
+            "template_id": 1004
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "고정식 로잉 (100W 미만)",
+            "exercise_type": "cardio",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 5.0,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02071",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "전신",
+            "template_id": 1005
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "저항 운동 (여러 동작, 가변 저항)",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "전신",
+            "template_id": 1006
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "맨몸 근력 운동 (일반 강도)",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.0,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02056",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "전신",
+            "template_id": 1007
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "스쿼트·데드리프트 저항 운동",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 5.0,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02052",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체·등",
+            "template_id": 1008
+          },
+          {
+            "equipment": null,
+            "exercise_key": null,
+            "exercise_name": "웨이트 트레이닝 (높은 강도)",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 6.0,
+            "movement_pattern": null,
+            "source_id": "COMPENDIUM2024:02050",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "전신",
+            "template_id": 1009
+          },
+          {
+            "equipment": "barbell",
+            "exercise_key": "bench_press",
+            "exercise_name": "벤치프레스",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "push",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "가슴",
+            "template_id": 5000
+          },
+          {
+            "equipment": "machine",
+            "exercise_key": "seated_row",
+            "exercise_name": "시티드 로우",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "pull",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "등",
+            "template_id": 5004
+          },
+          {
+            "equipment": "dumbbell",
+            "exercise_key": "shoulder_press",
+            "exercise_name": "덤벨 숄더프레스",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "push",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "어깨",
+            "template_id": 5008
+          },
+          {
+            "equipment": "machine",
+            "exercise_key": "lat_pulldown",
+            "exercise_name": "랫풀다운",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "pull",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "등",
+            "template_id": 5012
+          },
+          {
+            "equipment": "barbell",
+            "exercise_key": "squat",
+            "exercise_name": "바벨 스쿼트",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "squat",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체",
+            "template_id": 5016
+          },
+          {
+            "equipment": "barbell",
+            "exercise_key": "romanian_deadlift",
+            "exercise_name": "루마니안 데드리프트",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "hinge",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체",
+            "template_id": 5020
+          },
+          {
+            "equipment": "machine",
+            "exercise_key": "leg_press",
+            "exercise_name": "레그프레스",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "squat",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체",
+            "template_id": 5024
+          },
+          {
+            "equipment": "dumbbell",
+            "exercise_key": "dumbbell_row",
+            "exercise_name": "덤벨 로우",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.5,
+            "movement_pattern": "pull",
+            "source_id": "02054",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "등",
+            "template_id": 5028
+          },
+          {
+            "equipment": "bodyweight",
+            "exercise_key": "push_up",
+            "exercise_name": "푸시업",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.0,
+            "movement_pattern": "push",
+            "source_id": "02056",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "가슴",
+            "template_id": 5032
+          },
+          {
+            "equipment": "bodyweight",
+            "exercise_key": "bodyweight_squat",
+            "exercise_name": "맨몸 스쿼트",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.0,
+            "movement_pattern": "squat",
+            "source_id": "02056",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체",
+            "template_id": 5036
+          },
+          {
+            "equipment": "bodyweight",
+            "exercise_key": "glute_bridge",
+            "exercise_name": "글루트 브리지",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.0,
+            "movement_pattern": "hinge",
+            "source_id": "02056",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "하체",
+            "template_id": 5040
+          },
+          {
+            "equipment": "bodyweight",
+            "exercise_key": "dead_bug",
+            "exercise_name": "데드버그",
+            "exercise_type": "weight",
+            "goal_type": "diet",
+            "is_active": true,
+            "is_demo": false,
+            "met_value": 3.0,
+            "movement_pattern": "core",
+            "source_id": "02056",
+            "source_url": "https://pacompendium.com/conditioning-exercise/",
+            "target_muscle": "코어",
+            "template_id": 5044
+          }
+        ],
+        "strategy": "유산소 60% / 웨이트 40%"
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "8167",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "주간 운동 루틴",
+      "method": "GET",
+      "path": "/api/exercise-recommendations/weekly?days=3&session_minutes=60",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "aerobic": {
+          "additional_moderate_minutes": 101,
+          "health_reference_min": 150,
+          "planned_moderate_equivalent_min": 99,
+          "project_goal_min": 200
+        },
+        "cardio_ratio": 0.6,
+        "equipment": "gym",
+        "experience": "beginner",
+        "goal_type": "diet",
+        "guidance": "건강한 성인의 일반 운동 안내입니다. 목표별 시간 비율은 기존 설계 정책이며 논문의 최적 비율을 의미하지 않습니다. 시간·장비에 따라 주간 권장량에 못 미칠 수 있습니다.",
+        "hypertrophy_reference_sets_per_muscle": 10,
+        "policy": "healthtrack_evidence_routine_v2",
+        "ready": true,
+        "references": [
+          {
+            "application": "주요 근육군 주 2회 이상, 근비대에서 주간 운동량의 중요성",
+            "id": "ACSM2026",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/"
+          },
+          {
+            "application": "목표 반복을 초과할 때 점진적 중량 증가. 구체적 자동 판정은 프로젝트 정책",
+            "id": "ACSM2009",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/"
+          },
+          {
+            "application": "근비대의 다중 세트, 근력의 높은 부하에 관한 근거",
+            "id": "CURRIER2023",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/37414459/"
+          },
+          {
+            "application": "성인의 주간 중강도 환산 유산소 150~300분",
+            "id": "WHO2020",
+            "url": "https://www.who.int/europe/news-room/fact-sheets/item/physical-activity"
+          }
+        ],
+        "schedule": [
+          {
+            "date": "2026-10-13",
+            "duration_min": 60,
+            "exercises": [
+              {
+                "duration_min": 6,
+                "exercise_key": "squat",
+                "exercise_name": "바벨 스쿼트",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5016
+              },
+              {
+                "duration_min": 6,
+                "exercise_key": "bench_press",
+                "exercise_name": "벤치프레스",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "가슴",
+                "template_id": 5000
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "seated_row",
+                "exercise_name": "시티드 로우",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "등",
+                "template_id": 5004
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "romanian_deadlift",
+                "exercise_name": "루마니안 데드리프트",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5020
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "dead_bug",
+                "exercise_name": "데드버그",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "코어",
+                "template_id": 5044
+              },
+              {
+                "duration_min": 33,
+                "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+                "exercise_type": "cardio",
+                "intensity": "중강도: 대화 가능한 속도",
+                "met": 3.8,
+                "reps": null,
+                "sets": null,
+                "template_id": 1000
+              }
+            ],
+            "split": "full",
+            "warmup_recovery_min": 6
+          },
+          {
+            "date": "2026-10-15",
+            "duration_min": 60,
+            "exercises": [
+              {
+                "duration_min": 6,
+                "exercise_key": "squat",
+                "exercise_name": "바벨 스쿼트",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5016
+              },
+              {
+                "duration_min": 6,
+                "exercise_key": "bench_press",
+                "exercise_name": "벤치프레스",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "가슴",
+                "template_id": 5000
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "seated_row",
+                "exercise_name": "시티드 로우",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "등",
+                "template_id": 5004
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "romanian_deadlift",
+                "exercise_name": "루마니안 데드리프트",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5020
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "dead_bug",
+                "exercise_name": "데드버그",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "코어",
+                "template_id": 5044
+              },
+              {
+                "duration_min": 33,
+                "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+                "exercise_type": "cardio",
+                "intensity": "중강도: 대화 가능한 속도",
+                "met": 3.8,
+                "reps": null,
+                "sets": null,
+                "template_id": 1000
+              }
+            ],
+            "split": "full",
+            "warmup_recovery_min": 6
+          },
+          {
+            "date": "2026-10-17",
+            "duration_min": 60,
+            "exercises": [
+              {
+                "duration_min": 6,
+                "exercise_key": "leg_press",
+                "exercise_name": "레그프레스",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5024
+              },
+              {
+                "duration_min": 6,
+                "exercise_key": "shoulder_press",
+                "exercise_name": "덤벨 숄더프레스",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 2
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 2,
+                "status": "planned",
+                "target_muscle": "어깨",
+                "template_id": 5008
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "lat_pulldown",
+                "exercise_name": "랫풀다운",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "등",
+                "template_id": 5012
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "glute_bridge",
+                "exercise_name": "글루트 브리지",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "하체",
+                "template_id": 5040
+              },
+              {
+                "duration_min": 3,
+                "exercise_key": "dead_bug",
+                "exercise_name": "데드버그",
+                "exercise_type": "weight",
+                "progression": {
+                  "action": "choose_starting_load",
+                  "evidence_ids": [
+                    "ACSM2009"
+                  ],
+                  "increase_percent": 0,
+                  "message": "8~12회를 안정된 자세로 수행하고 2~3회 여유가 남는 중량부터 기록해 주세요.",
+                  "policy": "healthtrack_double_progression_v1",
+                  "recommended_weight_kg": null,
+                  "target_reps_max": 12,
+                  "target_reps_min": 8,
+                  "target_sets": 1
+                },
+                "reps": 8,
+                "reps_max": 12,
+                "rest_seconds": 120,
+                "rir_target_max": 3,
+                "rir_target_min": 2,
+                "sets": 1,
+                "status": "planned",
+                "target_muscle": "코어",
+                "template_id": 5044
+              },
+              {
+                "duration_min": 33,
+                "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+                "exercise_type": "cardio",
+                "intensity": "중강도: 대화 가능한 속도",
+                "met": 3.8,
+                "reps": null,
+                "sets": null,
+                "template_id": 1000
+              }
+            ],
+            "split": "full",
+            "warmup_recovery_min": 6
+          }
+        ],
+        "strength_ratio": 0.4,
+        "total_duration_min": 180,
+        "training_days": 3,
+        "warnings": [
+          "회당 시간에 맞춰 운동량을 줄였습니다. 근육군별 주간 세트 수를 확인해 주세요.",
+          "계획된 유산소만으로 주 150분 중강도 환산 기준에 못 미칩니다. 일상 걷기를 더하고 서서히 늘려 주세요."
+        ],
+        "weekly_sets_by_target": {
+          "가슴": 4,
+          "등": 3,
+          "어깨": 2,
+          "코어": 3,
+          "하체": 9
+        }
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "14080",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "거리 심박수 운동 기록",
+      "method": "POST",
+      "path": "/api/exercise-logs",
+      "request_body": {
+        "template_id": 1000,
+        "duration": 30,
+        "distance": 3,
+        "heart_rate": 130,
+        "exercise_date": "2026-10-13"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 201,
+      "expected_status": 201,
+      "response": {
+        "body_weight_kg": 74.0,
+        "calories_burned": 140.6,
+        "distance": 3.0,
+        "duration": 30.0,
+        "exercise_date": "2026-10-13",
+        "exercise_id": 1,
+        "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+        "heart_rate": 130,
+        "message": "운동 기록이 저장되었습니다.",
+        "pain": false,
+        "planned_sets": null,
+        "reps": null,
+        "rir": null,
+        "sets": null,
+        "template_id": 1000,
+        "weight": null
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "421",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "운동 조회",
+      "method": "GET",
+      "path": "/api/exercise-logs?date=2026-10-13",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "date": "2026-10-13",
+        "end_date": "2026-10-13",
+        "logs": [
+          {
+            "average_speed_kmh": 6.0,
+            "body_weight_kg": 74.0,
+            "calories_burned": 140.6,
+            "completion_percent": null,
+            "distance": 3.0,
+            "duration": 30,
+            "estimated_max_hr_percent": 68.0,
+            "exercise_date": "2026-10-13",
+            "exercise_id": 1,
+            "exercise_key": null,
+            "exercise_name": "보통 속도 평지 걷기 (약 4.5~5.5km/h)",
+            "exercise_type": "cardio",
+            "heart_rate": 130,
+            "heart_rate_intensity": "moderate",
+            "intensity_note": "208−0.7×나이로 추정한 최대심박수 기준 참고 분류입니다. 개인 실측 강도가 아닙니다.",
+            "met_value": 3.8,
+            "pain": false,
+            "planned_sets": null,
+            "reps": null,
+            "rir": null,
+            "sets": null,
+            "target_muscle": "하체",
+            "template_id": 1000,
+            "user_id": 1,
+            "volume_kg": null,
+            "weight": null
+          }
+        ],
+        "start_date": "2026-10-13",
+        "summary": {
+          "duration_min_by_date": {
+            "2026-10-13": 30
+          },
+          "duration_min_by_type": {
+            "cardio": 30
+          },
+          "record_count": 1,
+          "total_volume_kg": 0,
+          "training_days": 1,
+          "volume_kg_by_target": {}
+        },
+        "total_calories_burned": 140.6,
+        "total_duration_min": 30
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "1108",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "진행도",
+      "method": "GET",
+      "path": "/api/progress?period=weekly",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "analysis_date": "2026-10-13",
+        "body_fat_change": -1.0,
+        "exercise_count": 1,
+        "goal_achievement_rate": 14.29,
+        "muscle_change": 0.5,
+        "period_end": "2026-10-13",
+        "period_start": "2026-10-07",
+        "user_id": 1,
+        "weight_change": -1.0
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "210",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "주간 피드백 리포트",
+      "method": "GET",
+      "path": "/api/reports/weekly",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "body_changes": {
+          "body_fat_rate": -1.0,
+          "muscle_mass": 0.5,
+          "weight": -1.0
+        },
+        "cheat_days": 1,
+        "end_date": "2026-10-13",
+        "exercise": {
+          "calories_burned": 140.6,
+          "count": 1,
+          "duration_min": 30,
+          "duration_min_by_date": {
+            "2026-10-13": 30
+          },
+          "duration_min_by_type": {
+            "cardio": 30
+          },
+          "record_count": 1,
+          "target_count": 3,
+          "total_volume_kg": 0,
+          "training_days": 1,
+          "volume_kg_by_target": {}
+        },
+        "feedback": [
+          {
+            "actual": 4.76,
+            "difference": -824.04,
+            "message": "기록된 단백질은(는) 기간 목표 대비 824.04g 부족합니다.",
+            "metric": "protein",
+            "target": 828.8,
+            "unit": "g"
+          },
+          {
+            "actual": 66.66,
+            "difference": -2414.35,
+            "message": "기록된 탄수화물은(는) 기간 목표 대비 2414.35g 부족합니다.",
+            "metric": "carbs",
+            "target": 2481.01,
+            "unit": "g"
+          },
+          {
+            "actual": 1.42,
+            "difference": -366.36,
+            "message": "기록된 지방은(는) 기간 목표 대비 366.36g 부족합니다.",
+            "metric": "fat",
+            "target": 367.78,
+            "unit": "g"
+          },
+          {
+            "actual": 300.0,
+            "difference": -16249.05,
+            "message": "기록된 열량은(는) 기간 목표 대비 16249kcal 부족합니다.",
+            "metric": "calories",
+            "target": 16549.05,
+            "unit": "kcal"
+          },
+          {
+            "actual": 1,
+            "difference": -2,
+            "message": "운동은 주간 목표 3회 중 1회 기록했습니다.",
+            "metric": "exercise_count",
+            "target": 3,
+            "unit": "회"
+          }
+        ],
+        "missing_fields": [],
+        "notes": [
+          "미기록일의 실제 섭취량은 알 수 없습니다. 피드백은 기록량 기준입니다.",
+          "운동 횟수는 기록이 있는 날짜 수이며 종목별 기록 수는 record_count입니다.",
+          "기간 목표는 현재 신체정보·활동량·목표의 일일 기준에 7일을 곱합니다."
+        ],
+        "nutrition": {
+          "actual": {
+            "calories": 300.0,
+            "carbs": 66.66,
+            "fat": 1.42,
+            "protein": 4.76
+          },
+          "logged_days": 1,
+          "target": {
+            "calories": 16549.05,
+            "carbs": 2481.01,
+            "fat": 367.78,
+            "protein": 828.8
+          },
+          "unlogged_days": 6
+        },
+        "ready": true,
+        "start_date": "2026-10-07"
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "2285",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "완료된 대시보드",
+      "method": "GET",
+      "path": "/api/dashboard/summary",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "missing_fields": [],
+        "ready": true,
+        "recommended_calories": 2364.15,
+        "today": "2026-10-13",
+        "today_calories_burned": 140.6,
+        "today_calories_intake": 300.0,
+        "today_exercise_count": 1,
+        "weekly_goal_achievement": {
+          "calorie": 1.81,
+          "exercise": 33.33,
+          "nutrition": 0.57
+        },
+        "weight_change_7days": -1.0
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:49 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "276",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "마이페이지",
+      "method": "GET",
+      "path": "/api/users/mypage",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "body_composition": {
+          "age": 24,
+          "bmi": 24.16,
+          "body_fat_rate": 19.0,
+          "body_id": 2,
+          "fat_mass": 14.06,
+          "height": 175.0,
+          "lean_mass": 59.94,
+          "measured_date": "2026-10-13",
+          "muscle_mass": 32.5,
+          "sex": "male",
+          "user_id": 1,
+          "weight": 74.0
+        },
+        "food_preferences": {
+          "allergies": [],
+          "preferred": [
+            "햇반"
+          ],
+          "restricted": []
+        },
+        "goal": {
+          "end_date": "2026-12-31",
+          "goal_achievement_rate": 14.29,
+          "goal_id": 1,
+          "goal_type": "diet",
+          "start_date": "2026-10-01",
+          "target_weight": 68.0,
+          "user_id": 1,
+          "weekly_exercise_target": 3
+        },
+        "profile": {
+          "created_at": "2026-10-14T03:01:48.042416Z",
+          "email": "completion@example.com",
+          "name": "통합 검증",
+          "user_id": 1
+        },
+        "recent_activities": {
+          "exercise_streak_days": 1,
+          "last_exercise_date": "2026-10-13",
+          "last_meal_date": "2026-10-13"
+        }
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "721",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "식단 수정",
+      "method": "PATCH",
+      "path": "/api/meal-logs/1",
+      "request_body": {
+        "amount": 100,
+        "is_cheat_day": false
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "amount": 100.0,
+        "calories": 150.0,
+        "food_id": 434441934,
+        "is_cheat_day": false,
+        "meal_date": "2026-10-13",
+        "meal_log_id": 1,
+        "meal_type": "lunch",
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "148",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "운동 수정",
+      "method": "PATCH",
+      "path": "/api/exercise-logs/1",
+      "request_body": {
+        "distance": 4,
+        "heart_rate": 140,
+        "duration": 40
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "body_weight_kg": 74.0,
+        "calories_burned": 187.47,
+        "distance": 4.0,
+        "duration": 40,
+        "exercise_date": "2026-10-13",
+        "exercise_id": 1,
+        "heart_rate": 140,
+        "pain": false,
+        "planned_sets": null,
+        "reps": null,
+        "rir": null,
+        "sets": null,
+        "template_id": 1000,
+        "user_id": 1,
+        "weight": null
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "253",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "체성분 수정",
+      "method": "PATCH",
+      "path": "/api/body-composition/2",
+      "request_body": {
+        "weight": 73.5
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "age": 24,
+        "bmi": 24.0,
+        "body_fat_rate": 19.0,
+        "body_id": 2,
+        "fat_mass": 13.96,
+        "height": 175.0,
+        "lean_mass": 59.53,
+        "measured_date": "2026-10-13",
+        "muscle_mass": 32.5,
+        "sex": "male",
+        "user_id": 1,
+        "weight": 73.5
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "192",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "프로필 수정",
+      "method": "PATCH",
+      "path": "/api/users/profile",
+      "request_body": {
+        "name": "수정 사용자"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "created_at": "2026-10-14T03:01:48.042416Z",
+        "email": "completion@example.com",
+        "name": "수정 사용자",
+        "user_id": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "131",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "선호 해제",
+      "method": "DELETE",
+      "path": "/api/food-preferences/434441934",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 204,
+      "expected_status": 204,
+      "response": null,
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "식단 삭제",
+      "method": "DELETE",
+      "path": "/api/meal-logs/1",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 204,
+      "expected_status": 204,
+      "response": null,
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "운동 삭제",
+      "method": "DELETE",
+      "path": "/api/exercise-logs/1",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 204,
+      "expected_status": 204,
+      "response": null,
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "체성분 삭제",
+      "method": "DELETE",
+      "path": "/api/body-composition/2",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 204,
+      "expected_status": 204,
+      "response": null,
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:50 GMT",
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "비밀번호 변경",
+      "method": "PATCH",
+      "path": "/api/users/password",
+      "request_body": {
+        "current_password": "[REDACTED]",
+        "new_password": "[REDACTED]"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "message": "비밀번호가 변경되었습니다. 모든 기기에서 다시 로그인해 주세요.",
+        "reauthentication_required": true
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "218",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "기존 토큰 무효화",
+      "method": "GET",
+      "path": "/api/users/profile",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 401,
+      "expected_status": 401,
+      "response": {
+        "error": "비밀번호 변경으로 만료된 토큰입니다. 다시 로그인해 주세요."
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "171",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "새 비밀번호 로그인",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "email": "completion@example.com",
+        "password": "[REDACTED]"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "expires_in": 3600,
+        "message": "로그인 성공",
+        "token_type": "Bearer",
+        "user": {
+          "created_at": "2026-10-14T03:01:48.042416Z",
+          "email": "completion@example.com",
+          "name": "수정 사용자",
+          "user_id": 1
+        }
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "563",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "로그아웃",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "message": "로그아웃 성공"
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "52",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "로그아웃 재사용 차단",
+      "method": "GET",
+      "path": "/api/users/profile",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 401,
+      "expected_status": 401,
+      "response": {
+        "error": "로그아웃된 토큰입니다."
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "75",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "게스트 체험",
+      "method": "GET",
+      "path": "/api/demo/summary",
+      "request_body": null,
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "is_demo": true,
+        "message": "게스트 체험용 예시 데이터입니다. 개인 기록은 회원가입 후 저장합니다.",
+        "read_only": true,
+        "recommended_calories": 2200,
+        "sample_meals": [
+          {
+            "calories": 600,
+            "food_name": "비빔밥",
+            "meal_type": "lunch"
+          }
+        ],
+        "sample_profile": {
+          "goal_type": "maintain",
+          "weight": 70
+        },
+        "today_calories_burned": 200,
+        "today_calories_intake": 1800,
+        "today_exercise_count": 1
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "482",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "비밀번호 재설정 요청",
+      "method": "POST",
+      "path": "/api/auth/password-reset/request",
+      "request_body": {
+        "email": "completion@example.com"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 202,
+      "expected_status": 202,
+      "response": {
+        "message": "등록된 이메일이면 재설정 안내를 발송합니다."
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:51 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "134",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "비밀번호 재설정 확인",
+      "method": "POST",
+      "path": "/api/auth/password-reset/confirm",
+      "request_body": {
+        "token": "[REDACTED]",
+        "new_password": "[REDACTED]"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "message": "비밀번호가 재설정되었습니다. 다시 로그인해 주세요.",
+        "reauthentication_required": true
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:52 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "186",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    },
+    {
+      "name": "재설정 후 로그인",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "email": "completion@example.com",
+        "password": "[REDACTED]"
+      },
+      "request_headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTED]"
+      },
+      "status": 200,
+      "expected_status": 200,
+      "response": {
+        "access_token": "[REDACTED]",
+        "expires_in": 3600,
+        "message": "로그인 성공",
+        "token_type": "Bearer",
+        "user": {
+          "created_at": "2026-10-14T03:01:48.042416Z",
+          "email": "completion@example.com",
+          "name": "수정 사용자",
+          "user_id": 1
+        }
+      },
+      "response_headers": {
+        "Server": "Werkzeug/3.1.9 Python/3.12.14",
+        "Date": "Wed, 14 Oct 2026 03:01:52 GMT",
+        "Content-Type": "application/json",
+        "Content-Length": "563",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Connection": "close"
+      },
+      "passed": true
+    }
+  ],
+  "result": "passed",
+  "verified_api_count": 37,
+  "registered_api_count": 37,
+  "finished_at": "2026-10-14T03:01:53.032530+00:00"
+}
