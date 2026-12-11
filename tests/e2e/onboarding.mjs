@@ -1,0 +1,22 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {completeSetup} from './onboarding-helper.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const out=path.resolve(import.meta.dirname,'../../docs/semester-2/06-frontend/onboarding/evidence');await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(15000);
+const base='http://127.0.0.1:5081',email=`setup-${Date.now()}@example.test`,password='HealthTrack123!';
+const checks=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
+const check=async(name,fn)=>{await fn();checks.push({name,passed:true});console.log('PASS',name)};
+const go=async route=>{await page.goto(base+'/#/'+route);await page.locator('.loading').waitFor({state:'hidden'})};
+try{
+await page.request.post(base+'/api/auth/register',{data:{name:'맞춤 설정 검증',email,password}});
+await check('첫 로그인은 초기 설정으로 이동',async()=>{await go('login');await page.locator('[name=email]').fill(email);await page.locator('[name=password]').fill(password);await page.getByRole('button',{name:'로그인',exact:true}).click();await page.getByRole('heading',{name:'운동과 식단으로 어떤 변화를 만들고 싶으세요?'}).waitFor();await page.screenshot({path:path.join(out,'01-purpose.png'),fullPage:true});});
+await check('단계 저장·새로고침·이전 선택 유지',async()=>{await page.locator('[name=purpose][value=diet]').check();await page.getByRole('button',{name:'다음',exact:true}).click();await page.getByRole('heading',{name:'현재 운동 수준은 어느 정도인가요?'}).waitFor();await page.reload();await page.getByRole('heading',{name:'현재 운동 수준은 어느 정도인가요?'}).waitFor();await page.getByRole('button',{name:'이전',exact:true}).click();await page.locator('[name=purpose][value=diet]').waitFor();assert.ok(await page.locator('[name=purpose][value=diet]').isChecked());});
+await check('전체 질문·음식 자동완성 태그·7일 설정 완료',async()=>{await completeSetup(page,{days:'7',food:true});const r=await page.evaluate(async()=>{const token=sessionStorage.getItem('ht_token')||localStorage.getItem('ht_token');return (await fetch('/api/onboarding',{headers:{Authorization:'Bearer '+token}})).json()});assert.equal(r.completed,true);assert.equal(r.settings.days,7);assert.deepEqual(r.settings.food_terms,[{name:'바나나',type:'R'},{name:'우유',type:'A'}]);await page.getByText('아침·점심·저녁을 나누어 기록해 보세요.').waitFor();});
+await check('재로그인은 대시보드·설정 수정 가능',async()=>{await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.locator('[name=email]').fill(email);await page.locator('[name=password]').fill(password);await page.getByRole('button',{name:'로그인',exact:true}).click();await page.getByRole('heading',{name:/오늘도 건강한 하루/}).waitFor();await go('goals');assert.ok(await page.locator('[name=purpose][value=diet]').isChecked());await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(out,'02-mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));});
+await check('음식 태그 해제·불편 부위 저장과 추천 보류',async()=>{for(let i=0;i<5;i++)await page.getByRole('button',{name:'다음',exact:true}).click();await page.locator('[name=pain][value=knee]').check();await page.getByRole('button',{name:'다음',exact:true}).click();for(let i=0;i<3;i++)await page.getByRole('button',{name:'다음',exact:true}).click();await page.getByRole('button',{name:'바나나 삭제'}).click();await page.screenshot({path:path.join(out,'03-food-tags.png'),fullPage:true});await page.getByRole('button',{name:'다음',exact:true}).click();await page.getByRole('button',{name:'다음',exact:true}).click();await page.getByRole('button',{name:'설정 완료하고 시작하기'}).click();await page.getByRole('heading',{name:/오늘도 건강한 하루/}).waitFor();await go('exercise');await page.getByRole('button',{name:'주간 루틴',exact:true}).click();assert.equal(await page.locator('[name=days]').inputValue(),'7');await page.getByRole('button',{name:'루틴 확인하기'}).click();await page.getByText('불편한 부위가 등록되어 자동 운동 추천을 보류했습니다.',{exact:false}).waitFor();});
+assert.deepEqual(errors,[]);
+}catch(e){checks.push({name:'실행 실패',passed:false,error:e.message});await page.screenshot({path:path.join(out,'failure.png'),fullPage:true});console.error(e);process.exitCode=1;}finally{await fs.writeFile(path.join(out,'browser-results.json'),JSON.stringify({checks,errors},null,2));await browser.close();}
