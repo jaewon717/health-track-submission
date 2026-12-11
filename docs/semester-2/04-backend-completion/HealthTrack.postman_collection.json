@@ -1,0 +1,1461 @@
+{
+  "info": {
+    "name": "HealthTrack Backend v2 - Full Scenario",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "seed-master 실행 후 새 예제 계정으로 순서대로 실행합니다. 비밀번호 변경 후 기존 토큰의 401은 정상 검증입니다."
+  },
+  "item": [
+    {
+      "name": "회원가입",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"통합 검증\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());",
+              "const p = Object.fromEntries(parts.map(x=>[x.type,x.value])); const day = new Date(`${p.year}-${p.month}-${p.day}T00:00:00Z`);",
+              "for(const [k,v] of Object.entries({today:0,week_start:-6,goal_start:-12,goal_end:79})){const d=new Date(day);d.setUTCDate(d.getUTCDate()+v);pm.environment.set(k,d.toISOString().slice(0,10));}",
+              "pm.environment.set('email','healthtrack-'+Date.now()+'@example.com');",
+              "pm.environment.set('password','ExampleOnly123!');pm.environment.set('new_password','UpdatedExample123!');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "로그인",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"통합 검증\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.access_token) pm.environment.set('access_token',data.access_token);",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "프로필",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/users/profile",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "신규 회원 대시보드",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/dashboard/summary",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "신규 회원 칼로리",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/nutrition/recommended-calories",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "이전 체성분",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/body-composition",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"height\": 175,\n  \"weight\": 75,\n  \"body_fat_rate\": 20,\n  \"muscle_mass\": 32,\n  \"age\": 24,\n  \"sex\": \"male\",\n  \"measured_date\": \"{{week_start}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "현재 체성분",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/body-composition",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"height\": 175,\n  \"weight\": 74,\n  \"body_fat_rate\": 19,\n  \"muscle_mass\": 32.5,\n  \"age\": 24,\n  \"sex\": \"male\",\n  \"measured_date\": \"{{today}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "목표",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/goals",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal_type\": \"diet\",\n  \"target_weight\": 68,\n  \"start_date\": \"{{goal_start}}\",\n  \"end_date\": \"{{goal_end}}\",\n  \"weekly_exercise_target\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "활동량 자동 BMR",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/activity",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activity_level\": \"moderate\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "체성분 조회",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/body-composition?limit=6",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "자동 칼로리",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/nutrition/recommended-calories",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "영양소 목표",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/nutrition/nutrient-goals",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "실제 음식 검색",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/foods/search?query=chicken&limit=5",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.items && data.items.length) pm.environment.set('food_id',data.items[0].food_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "선호 등록",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/food-preferences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"preferences\": [\n    {\n      \"food_id\": {{food_id}},\n      \"pref_type\": \"P\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "식단 추천",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/meal-recommendations/generate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"{{today}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "치트데이 식단 기록",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/meal-logs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"food_id\": {{food_id}},\n  \"amount\": 200,\n  \"meal_date\": \"{{today}}\",\n  \"meal_type\": \"lunch\",\n  \"is_cheat_day\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "식단 조회",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/meal-logs?date={{today}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "치트데이 안내",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/nutrition/cheat-day?date={{today}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "운동 검색",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/exercises/search?query=걷기",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "운동 추천",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/exercise-recommendations",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "주간 운동 루틴",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/exercise-recommendations/weekly?days=3&session_minutes=60",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if(data.schedule && data.schedule.length) pm.environment.set('template_id',data.schedule[0].exercises[0].template_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "거리 심박수 운동 기록",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/exercise-logs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"template_id\": {{template_id}},\n  \"duration\": 30,\n  \"distance\": 3,\n  \"heart_rate\": 130,\n  \"exercise_date\": \"{{today}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "운동 조회",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/exercise-logs?date={{today}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "진행도",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/progress?period=weekly",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "주간 피드백 리포트",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/reports/weekly",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "완료된 대시보드",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/dashboard/summary",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "마이페이지",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/users/mypage",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "식단 수정",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/meal-logs/{{meal_log_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 100,\n  \"is_cheat_day\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "운동 수정",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/exercise-logs/{{exercise_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"distance\": 4,\n  \"heart_rate\": 140,\n  \"duration\": 40\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "체성분 수정",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/body-composition/{{body_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weight\": 73.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "프로필 수정",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/users/profile",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"수정 사용자\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "선호 해제",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/food-preferences/{{food_id}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "식단 삭제",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/meal-logs/{{meal_log_id}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "운동 삭제",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/exercise-logs/{{exercise_id}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "체성분 삭제",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/body-composition/{{body_id}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "비밀번호 변경",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/users/password",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"new_password\": \"{{new_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "기존 토큰 무효화",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/users/profile",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "새 비밀번호 로그인",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{new_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.access_token) pm.environment.set('access_token',data.access_token);",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "로그아웃",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/logout",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.body_id) pm.environment.set('body_id',data.body_id);",
+              "if (data.meal_log_id) pm.environment.set('meal_log_id',data.meal_log_id);",
+              "if (data.exercise_id) pm.environment.set('exercise_id',data.exercise_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "로그아웃 재사용 차단",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/users/profile",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "const data = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
