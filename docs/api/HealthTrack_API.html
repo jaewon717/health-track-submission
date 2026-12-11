@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthTrack API Database</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --surface3: #2a2a2a;
+    --border: #2e2e2e;
+    --border2: #383838;
+    --text: #e8e8e8;
+    --text2: #999;
+    --text3: #666;
+    --accent: #4f8ef7;
+
+    --auth-bg: #1e1a2e; --auth-text: #a89cf7; --auth-border: #3d3460;
+    --goal-bg: #0f1f18; --goal-text: #5fcda0; --goal-border: #1e4d36;
+    --body-bg: #1f160f; --body-text: #e08a5c; --body-border: #4d2e18;
+    --meal-bg: #0f1a2e; --meal-text: #5ba3e8; --meal-border: #1a3a5c;
+    --exercise-bg: #131f0f; --exercise-text: #7dc45f; --exercise-border: #2a4d1a;
+    --analysis-bg: #1f1a0f; --analysis-text: #d4a835; --analysis-border: #4d3e18;
+
+    --get-bg: #0d2010; --get-text: #4eca72; --get-border: #1a4028;
+    --post-bg: #0d1a30; --post-text: #5badf0; --post-border: #1a3560;
+
+    --radius: 6px;
+    --radius-lg: 10px;
+    --font: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .app { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #4f8ef7, #7b6cf7);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .header-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-sub { font-size: 13px; color: var(--text3); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 2px; margin-bottom: 20px; }
+  .tab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--text3);
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text2); background: var(--surface2); }
+  .tab.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-color: var(--border2);
+  }
+  .tab svg { opacity: 0.7; }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .filter-bar.visible { display: flex; }
+  .filter-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 12px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active { color: var(--text); border-color: var(--accent); }
+  .filter-btn.active { background: rgba(79,142,247,0.12); }
+
+  /* ── Table ── */
+  .db-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .db-head {
+    display: grid;
+    grid-template-columns: 220px 130px 72px 240px 54px 1fr 90px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .db-head-cell {
+    padding: 9px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-right: 1px solid var(--border);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .db-head-cell:last-child { border-right: none; }
+
+  .db-row {
+    display: grid;
+    grid-template-columns: 220px 130px 72px 240px 54px 1fr 90px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .db-row:last-child { border-bottom: none; }
+  .db-row:hover { background: var(--surface2); }
+
+  .db-cell {
+    padding: 10px 12px;
+    display: flex; align-items: center;
+    border-right: 1px solid var(--border);
+    min-width: 0; overflow: hidden;
+    font-size: 13px;
+  }
+  .db-cell:last-child { border-right: none; }
+
+  /* name cell */
+  .cell-name { gap: 8px; }
+  .cell-name-icon { font-size: 15px; flex-shrink: 0; opacity: 0.8; }
+  .cell-name-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; font-weight: 400;
+  }
+  .cell-name-text:hover { color: var(--accent); }
+
+  /* badges */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge-auth   { background: var(--auth-bg);     color: var(--auth-text);     border-color: var(--auth-border); }
+  .badge-goal   { background: var(--goal-bg);     color: var(--goal-text);     border-color: var(--goal-border); }
+  .badge-body   { background: var(--body-bg);     color: var(--body-text);     border-color: var(--body-border); }
+  .badge-meal   { background: var(--meal-bg);     color: var(--meal-text);     border-color: var(--meal-border); }
+  .badge-exercise{ background:var(--exercise-bg); color: var(--exercise-text); border-color: var(--exercise-border); }
+  .badge-analysis{background: var(--analysis-bg); color: var(--analysis-text); border-color: var(--analysis-border); }
+
+  .method {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 4px;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .method-GET  { background: var(--get-bg);  color: var(--get-text);  border-color: var(--get-border); }
+  .method-POST { background: var(--post-bg); color: var(--post-text); border-color: var(--post-border); }
+
+  .endpoint-text {
+    font-family: var(--mono); font-size: 11px; color: var(--text2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .jwt-icon { font-size: 15px; }
+  .jwt-on  { color: #5fcda0; }
+  .jwt-off { color: var(--text3); }
+
+  .table-text { font-size: 11px; color: var(--text3); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .status-done {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 500;
+    color: var(--get-text);
+    background: var(--get-bg);
+    border: 1px solid var(--get-border);
+    padding: 2px 9px; border-radius: 20px;
+  }
+
+  /* ── Detail Page ── */
+  .detail-wrap { display: none; }
+  .detail-wrap.visible { display: block; }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text2);
+    font-size: 13px; font-family: var(--font);
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { color: var(--text); border-color: var(--text3); }
+
+  .detail-header { margin-bottom: 20px; }
+  .detail-title {
+    font-size: 24px; font-weight: 600; letter-spacing: -0.4px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .meta-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    font-size: 12px; color: var(--text2);
+  }
+  .meta-pill code { font-family: var(--mono); font-size: 11px; color: var(--text); }
+
+  /* sections */
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* overview props */
+  .prop-table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .prop-row { display: flex; border-bottom: 1px solid var(--border); }
+  .prop-row:last-child { border-bottom: none; }
+  .prop-key {
+    width: 160px; flex-shrink: 0;
+    padding: 9px 14px;
+    font-size: 12px; font-weight: 500; color: var(--text3);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+  .prop-val {
+    flex: 1; padding: 9px 14px;
+    font-size: 13px; color: var(--text);
+    background: var(--surface2);
+  }
+  .prop-val code { font-family: var(--mono); font-size: 12px; color: #a89cf7; }
+
+  /* code block */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text2);
+  }
+  .code-block .kw  { color: #c792ea; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .num { color: #f78c6c; }
+  .code-block .key { color: #82aaff; }
+  .code-block .cm  { color: #546e7a; font-style: italic; }
+
+  /* logic list */
+  .logic-list {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .logic-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    font-size: 13px; line-height: 1.6;
+  }
+  .logic-item:last-child { border-bottom: none; }
+  .logic-num {
+    width: 20px; height: 20px; flex-shrink: 0;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: var(--text3);
+    margin-top: 2px;
+  }
+  .logic-text { color: var(--text2); }
+  .logic-text code { font-family: var(--mono); font-size: 11px; color: #a89cf7; background: var(--surface); padding: 1px 5px; border-radius: 3px; }
+
+  /* formula */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid #4f8ef7;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12px; line-height: 1.9;
+    color: #82aaff;
+    margin-bottom: 10px;
+  }
+  .formula .comment { color: var(--text3); }
+
+  /* table tags */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    font-size: 11px; font-family: var(--mono); color: var(--text3);
+  }
+
+  /* error table */
+  .error-tbl { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .error-tbl th {
+    padding: 8px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text3); background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .error-tbl td {
+    padding: 9px 14px;
+    font-size: 13px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .error-tbl tr:last-child td { border-bottom: none; }
+  .e400 { font-family: var(--mono); font-size: 11px; color: #f07178; font-weight: 600; }
+  .e401 { font-family: var(--mono); font-size: 11px; color: #d4a835; font-weight: 600; }
+  .e404 { font-family: var(--mono); font-size: 11px; color: #82aaff; font-weight: 600; }
+  .e409 { font-family: var(--mono); font-size: 11px; color: #e08a5c; font-weight: 600; }
+  .e500 { font-family: var(--mono); font-size: 11px; color: #a89cf7; font-weight: 600; }
+
+  /* grid layout for req/res */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+  .db-view { display: block; }
+  .db-view.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">🏋️</div>
+      <div>
+        <div class="header-title">HealthTrack API</div>
+      </div>
+    </div>
+    <div class="header-sub">20 APIs · Database view</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-db" onclick="switchTab('db')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Database
+    </button>
+    <button class="tab" id="tab-filter" onclick="switchTab('filter')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Filter by category
+    </button>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All (20)</button>
+    <button class="filter-btn" onclick="setFilter('auth', this)">🔐 Auth (4)</button>
+    <button class="filter-btn" onclick="setFilter('goal', this)">🎯 Goal &amp; Activity (2)</button>
+    <button class="filter-btn" onclick="setFilter('body', this)">🧬 Body (2)</button>
+    <button class="filter-btn" onclick="setFilter('meal', this)">🥗 Meal (6)</button>
+    <button class="filter-btn" onclick="setFilter('exercise', this)">🏃 Exercise (3)</button>
+    <button class="filter-btn" onclick="setFilter('analysis', this)">📊 Analysis (3)</button>
+  </div>
+
+  <!-- DB View -->
+  <div class="db-view" id="db-view">
+    <div class="db-wrap">
+      <div class="db-head">
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          API Name
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Category
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Method
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Endpoint
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          JWT
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          DB Table
+        </div>
+        <div class="db-head-cell">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Status
+        </div>
+      </div>
+      <div id="db-body"></div>
+    </div>
+  </div>
+
+  <!-- Detail View -->
+  <div class="detail-wrap" id="detail-view"></div>
+
+</div>
+
+<script>
+const APIS = [
+  {id:1,name:"회원가입 API",cat:"auth",catLabel:"Auth",icon:"👤",method:"POST",endpoint:"/api/auth/register",jwt:false,
+   tables:["User"],desc:"신규 사용자 계정 생성 및 bcrypt 해시 저장",
+   overview:"이메일·비밀번호·이름을 입력받아 신규 계정을 생성합니다. 비밀번호는 bcrypt로 단방향 해시 처리 후 password_hash 컬럼에 저장됩니다.",
+   req:'{\n  <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,\n  <span class="key">"password"</span>: <span class="str">"rawPassword123!"</span>,\n  <span class="key">"name"</span>: <span class="str">"김건강"</span>\n}',
+   res:'{\n  <span class="key">"message"</span>: <span class="str">"회원가입 성공"</span>,\n  <span class="key">"user_id"</span>: <span class="num">1</span>,\n  <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,\n  <span class="key">"name"</span>: <span class="str">"김건강"</span>\n}',
+   logic:["이메일 형식 및 비밀번호 강도 유효성 검사","<code>User</code> 테이블에서 중복 이메일 조회 (<code>email UNIQUE</code> 제약)","bcrypt 단방향 해시로 비밀번호 암호화 → <code>password_hash</code> 저장","<code>User</code> 테이블에 신규 레코드 INSERT","생성된 <code>user_id</code>와 기본 정보 반환"],
+   errors:[["400","필수 항목 누락 (email / password / name)"],["400","이메일 형식 불일치"],["409","이미 존재하는 이메일"],["500","DB 저장 실패"]]},
+
+  {id:2,name:"로그인 API",cat:"auth",catLabel:"Auth",icon:"🔑",method:"POST",endpoint:"/api/auth/login",jwt:false,
+   tables:["User"],desc:"이메일·비밀번호 검증 후 JWT 토큰 발급",
+   overview:"이메일과 비밀번호를 검증하고 HS256으로 서명된 JWT access_token(만료 1시간)을 발급합니다.",
+   req:'{\n  <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,\n  <span class="key">"password"</span>: <span class="str">"rawPassword123!"</span>\n}',
+   res:'{\n  <span class="key">"message"</span>: <span class="str">"로그인 성공"</span>,\n  <span class="key">"access_token"</span>: <span class="str">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,\n  <span class="key">"token_type"</span>: <span class="str">"Bearer"</span>,\n  <span class="key">"expires_in"</span>: <span class="num">3600</span>,\n  <span class="key">"user"</span>: {\n    <span class="key">"user_id"</span>: <span class="num">1</span>,\n    <span class="key">"name"</span>: <span class="str">"김건강"</span>,\n    <span class="key">"email"</span>: <span class="str">"user@example.com"</span>\n  }\n}',
+   logic:["<code>email</code>로 <code>User</code> 테이블 조회","<code>bcrypt.compare(입력 비밀번호, password_hash)</code> 검증","검증 성공 시 JWT Payload: <code>{ user_id, email, name }</code> 생성","JWT 서명 (HS256, 만료 1시간) 후 <code>access_token</code> 발급","토큰 및 사용자 기본 정보 반환"],
+   errors:[["400","이메일 또는 비밀번호 미입력"],["401","이메일 미존재 또는 비밀번호 불일치"],["500","서버 오류"]]},
+
+  {id:3,name:"로그아웃 API",cat:"auth",catLabel:"Auth",icon:"🚪",method:"POST",endpoint:"/api/auth/logout",jwt:true,
+   tables:["(BlacklistToken)"],desc:"JWT 토큰 무효화 처리",
+   overview:"현재 세션의 JWT 토큰을 무효화합니다. 서버 측 블랙리스트 등록 또는 클라이언트 측 삭제 방식을 사용합니다.",
+   req:'<span class="cm">// Header만 사용, Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"message"</span>: <span class="str">"로그아웃 성공"</span>\n}',
+   logic:["Authorization 헤더에서 Bearer 토큰 추출","JWT 서명 유효성 검증","서버 측 토큰 블랙리스트 등록","로그아웃 처리 완료 응답 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["500","서버 오류"]]},
+
+  {id:4,name:"사용자 프로필 조회 API",cat:"auth",catLabel:"Auth",icon:"👁",method:"GET",endpoint:"/api/users/profile",jwt:true,
+   tables:["User"],desc:"JWT에서 user_id 추출 후 프로필 반환",
+   overview:"JWT에서 user_id를 추출하여 사용자 기본 정보를 반환합니다. password_hash 필드는 항상 응답에서 제외됩니다.",
+   req:'<span class="cm">// Request Body 없음 — JWT에서 user_id 자동 추출</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"user_id"</span>: <span class="num">1</span>,\n  <span class="key">"email"</span>: <span class="str">"user@example.com"</span>,\n  <span class="key">"name"</span>: <span class="str">"김건강"</span>,\n  <span class="key">"created_at"</span>: <span class="str">"2026-01-01T00:00:00Z"</span>\n}',
+   logic:["JWT 토큰에서 <code>user_id</code> 추출","<code>User</code> 테이블에서 <code>user_id</code> 기준 단건 조회","<code>password_hash</code> 필드 제외 후 응답 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","사용자 미존재"],["500","서버 오류"]]},
+
+  {id:5,name:"목표 설정 API",cat:"goal",catLabel:"Goal & Activity",icon:"🎯",method:"POST",endpoint:"/api/goals",jwt:true,
+   tables:["Goal","Activity"],desc:"diet / bulk / maintain / lean_mass 목표 저장",
+   overview:"사용자 건강 목표(다이어트/벌크업/유지/린매스업)를 저장하고 목표별 권장 칼로리 계산 기준을 설정합니다.",
+   req:'{\n  <span class="key">"goal_type"</span>: <span class="str">"diet"</span>,  <span class="cm">// diet | bulk | maintain | lean_mass</span>\n  <span class="key">"target_weight"</span>: <span class="num">68.0</span>,\n  <span class="key">"start_date"</span>: <span class="str">"2026-06-01"</span>,\n  <span class="key">"end_date"</span>: <span class="str">"2026-09-01"</span>\n}',
+   res:'{\n  <span class="key">"goal_id"</span>: <span class="num">10</span>,\n  <span class="key">"user_id"</span>: <span class="num">1</span>,\n  <span class="key">"goal_type"</span>: <span class="str">"diet"</span>,\n  <span class="key">"target_weight"</span>: <span class="num">68.0</span>,\n  <span class="key">"start_date"</span>: <span class="str">"2026-06-01"</span>,\n  <span class="key">"end_date"</span>: <span class="str">"2026-09-01"</span>,\n  <span class="key">"message"</span>: <span class="str">"목표가 저장되었습니다."</span>\n}',
+   formula:'diet      → TDEE − 300~500 kcal\nmaintain  → TDEE 그대로\nbulk      → TDEE + 300~500 kcal\nlean_mass → TDEE + 100~300 kcal',
+   logic:["JWT에서 <code>user_id</code> 추출 및 입력값 유효성 검사","<code>goal_type</code> 유효값 검증 (diet / bulk / maintain / lean_mass)","<code>Goal</code> 테이블에 INSERT","목표 타입별 권장 칼로리 기준 자동 설정 (위 공식 참고)","저장된 <code>goal_id</code> 및 목표 정보 반환"],
+   errors:[["400","goal_type 누락 또는 유효하지 않은 값"],["400","start_date > end_date"],["401","토큰 누락 또는 만료"],["500","DB 저장 실패"]]},
+
+  {id:6,name:"활동량 설정 API",cat:"goal",catLabel:"Goal & Activity",icon:"🏃",method:"POST",endpoint:"/api/activity",jwt:true,
+   tables:["Activity"],desc:"BMR × 활동계수 → TDEE 자동 계산 저장",
+   overview:"활동 수준을 입력받아 활동계수를 매핑하고 TDEE = BMR × activity_factor 공식으로 일일 에너지 소비량을 계산합니다.",
+   req:'{\n  <span class="key">"activity_level"</span>: <span class="str">"moderate"</span>,\n  <span class="cm">// sedentary:1.2 / light:1.375 / moderate:1.55</span>\n  <span class="cm">// active:1.725 / very_active:1.9</span>\n  <span class="key">"bmr"</span>: <span class="num">1650.0</span>\n}',
+   res:'{\n  <span class="key">"activity_id"</span>: <span class="num">5</span>,\n  <span class="key">"activity_level"</span>: <span class="str">"moderate"</span>,\n  <span class="key">"activity_factor"</span>: <span class="num">1.55</span>,\n  <span class="key">"bmr"</span>: <span class="num">1650.0</span>,\n  <span class="key">"tdee"</span>: <span class="num">2557.5</span>,\n  <span class="key">"message"</span>: <span class="str">"활동량이 저장되었습니다."</span>\n}',
+   formula:'TDEE = BMR × activity_factor\n<span style="color:#546e7a">// 예시: 1650.0 × 1.55 = 2557.5 kcal</span>',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>activity_level</code>에 따른 <code>activity_factor</code> 매핑","TDEE 계산: <code>TDEE = BMR × activity_factor</code>","<code>Activity</code> 테이블에 INSERT","계산된 <code>tdee</code> 포함 응답 반환"],
+   errors:[["400","activity_level 누락 또는 유효하지 않은 값"],["400","bmr 누락 또는 음수값"],["401","토큰 누락 또는 만료"],["500","DB 저장 실패"]]},
+
+  {id:7,name:"체성분 등록 API",cat:"body",catLabel:"Body",icon:"📊",method:"POST",endpoint:"/api/body-composition",jwt:true,
+   tables:["BodyComposition"],desc:"BMI·체지방량·제지방량 자동 계산 후 저장",
+   overview:"신장·체중·체지방률 입력 시 BMI, fat_mass, lean_mass를 자동 계산하여 측정 이력으로 저장합니다.",
+   req:'{\n  <span class="key">"height"</span>: <span class="num">175.0</span>,\n  <span class="key">"weight"</span>: <span class="num">72.5</span>,\n  <span class="key">"body_fat_rate"</span>: <span class="num">15.2</span>,\n  <span class="key">"muscle_mass"</span>: <span class="num">34.8</span>,\n  <span class="key">"measured_date"</span>: <span class="str">"2026-06-01"</span>\n}',
+   res:'{\n  <span class="key">"body_id"</span>: <span class="num">20</span>,\n  <span class="key">"weight"</span>: <span class="num">72.5</span>,\n  <span class="key">"bmi"</span>: <span class="num">23.67</span>,\n  <span class="key">"fat_mass"</span>: <span class="num">11.02</span>,\n  <span class="key">"lean_mass"</span>: <span class="num">61.48</span>,\n  <span class="key">"muscle_mass"</span>: <span class="num">34.8</span>,\n  <span class="key">"measured_date"</span>: <span class="str">"2026-06-01"</span>,\n  <span class="key">"message"</span>: <span class="str">"체성분이 저장되었습니다."</span>\n}',
+   formula:'BMI       = weight(kg) / height(m)²  →  72.5 / 1.75² = <span style="color:#c3e88d">23.67</span>\nfat_mass  = weight × body_fat_rate / 100  →  72.5 × 15.2 / 100 = <span style="color:#c3e88d">11.02 kg</span>\nlean_mass = weight − fat_mass  →  72.5 − 11.02 = <span style="color:#c3e88d">61.48 kg</span>',
+   logic:["JWT에서 <code>user_id</code> 추출 및 입력값 유효성 검사","체성분 자동 계산 (BMI, fat_mass, lean_mass — 위 공식 참고)","<code>BodyComposition</code> 테이블에 계산 결과 포함 INSERT","저장된 체성분 전체 데이터 반환"],
+   errors:[["400","필수 항목 누락 (height / weight / body_fat_rate)"],["400","비정상적인 수치 (체지방률 > 100%)"],["401","토큰 누락 또는 만료"],["500","DB 저장 실패"]]},
+
+  {id:8,name:"체성분 조회 API",cat:"body",catLabel:"Body",icon:"📈",method:"GET",endpoint:"/api/body-composition",jwt:true,
+   tables:["BodyComposition"],desc:"측정 이력 + 변화량(현재값 − 이전값) 반환",
+   overview:"체성분 측정 이력을 최신순으로 조회하고, 연속된 레코드 간 변화량(체중/체지방/근육)을 함께 반환합니다.",
+   req:'<span class="cm">// Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}\nQuery: ?limit=6  <span class="cm">// 기본값 6</span>',
+   res:'{\n  <span class="key">"user_id"</span>: <span class="num">1</span>,\n  <span class="key">"records"</span>: [{\n    <span class="key">"body_id"</span>: <span class="num">20</span>,\n    <span class="key">"weight"</span>: <span class="num">72.5</span>, <span class="key">"bmi"</span>: <span class="num">23.67</span>,\n    <span class="key">"body_fat_rate"</span>: <span class="num">15.2</span>, <span class="key">"fat_mass"</span>: <span class="num">11.02</span>,\n    <span class="key">"lean_mass"</span>: <span class="num">61.48</span>,\n    <span class="key">"measured_date"</span>: <span class="str">"2026-06-01"</span>,\n    <span class="key">"weight_change"</span>: <span class="num">-0.5</span>,\n    <span class="key">"fat_change"</span>: <span class="num">-0.1</span>\n  }]\n}',
+   formula:'체성분 변화량 = 현재 측정값 − 이전 측정값',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>BodyComposition</code>에서 <code>user_id</code> 조건, <code>measured_date DESC</code> 정렬 조회","연속 레코드 간 변화량 계산 (현재 − 이전)","변화량 포함 리스트 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","체성분 기록 없음"],["500","서버 오류"]]},
+
+  {id:9,name:"권장 칼로리 계산 API",cat:"meal",catLabel:"Meal",icon:"🔥",method:"GET",endpoint:"/api/nutrition/recommended-calories",jwt:true,
+   tables:["Activity","Goal"],desc:"TDEE + 목표별 칼로리 조정값 반환",
+   overview:"저장된 TDEE와 goal_type을 기반으로 목표별 권장 칼로리를 계산합니다.",
+   req:'<span class="cm">// Request Body 없음 — Activity, Goal 데이터 자동 참조</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"bmr"</span>: <span class="num">1650.0</span>,\n  <span class="key">"tdee"</span>: <span class="num">2557.5</span>,\n  <span class="key">"goal_type"</span>: <span class="str">"diet"</span>,\n  <span class="key">"recommended_calories"</span>: <span class="num">2157.5</span>,\n  <span class="key">"calorie_adjustment"</span>: <span class="str">"-300~500 kcal (다이어트)"</span>,\n  <span class="key">"activity_level"</span>: <span class="str">"moderate"</span>\n}',
+   formula:'diet      → TDEE − 300~500 kcal\nmaintain  → TDEE 그대로\nbulk      → TDEE + 300~500 kcal\nlean_mass → TDEE + 100~300 kcal',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>Activity</code> 테이블에서 최신 <code>bmr</code>, <code>tdee</code> 조회","<code>Goal</code> 테이블에서 최신 <code>goal_type</code> 조회","목표별 권장 칼로리 계산 (위 공식 참고)","계산된 권장 칼로리 및 조정 내역 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","활동량 또는 목표 데이터 미설정"],["500","서버 오류"]]},
+
+  {id:10,name:"영양소 목표 계산 API",cat:"meal",catLabel:"Meal",icon:"🥗",method:"GET",endpoint:"/api/nutrition/nutrient-goals",jwt:true,
+   tables:["BodyComposition","Activity","Goal"],desc:"단백질·지방·탄수화물 목표량(g/kcal) 반환",
+   overview:"체중 기반 단백질(×1.6~2.2g), 지방(총 칼로리의 20~30%), 탄수화물(잔여 칼로리) 목표를 g과 kcal 단위로 반환합니다.",
+   req:'<span class="cm">// Request Body 없음 — 기저장 데이터 자동 참조</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"target_calories"</span>: <span class="num">2157.5</span>,\n  <span class="key">"protein_g"</span>: <span class="num">116.0</span>,  <span class="key">"protein_kcal"</span>: <span class="num">464.0</span>,\n  <span class="key">"fat_g"</span>: <span class="num">47.9</span>,     <span class="key">"fat_kcal"</span>: <span class="num">431.0</span>,\n  <span class="key">"carb_g"</span>: <span class="num">315.6</span>,    <span class="key">"carb_kcal"</span>: <span class="num">1262.5</span>\n}',
+   formula:'단백질(g)   = 체중 × 1.6~2.2  →  72.5 × 1.6 = <span style="color:#c3e88d">116.0 g</span>  (×4 = 464 kcal)\n지방(g)     = 총 kcal × 20~30% ÷ 9  →  <span style="color:#c3e88d">47.9 g</span>  (×9 = 431 kcal)\n탄수화물 kcal = 총 kcal − 단백질 kcal − 지방 kcal\n탄수화물(g)  = 탄수화물 kcal ÷ 4  →  <span style="color:#c3e88d">315.6 g</span>',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>BodyComposition</code>에서 최신 <code>weight</code> 조회","<code>Activity / Goal</code> 조회 → <code>target_calories</code> 산출","영양소 배분 계산 (위 공식 참고)","영양소 배분 결과 반환 (g / kcal 단위)"],
+   errors:[["401","토큰 누락 또는 만료"],["404","체성분/활동량 데이터 없음"],["500","서버 오류"]]},
+
+  {id:11,name:"음식 선호/제한/알레르기 저장 API",cat:"meal",catLabel:"Meal",icon:"❤️",method:"POST",endpoint:"/api/food-preferences",jwt:true,
+   tables:["UserFoodPreference","FoodPreference","Food"],desc:"pref_type P/R/A 기반 UPSERT 처리",
+   overview:"음식 선호(P), 제한(R), 알레르기(A) 정보를 저장합니다. 동일 user_id + food_id 조합은 UPSERT로 처리됩니다.",
+   req:'{\n  <span class="key">"preferences"</span>: [\n    { <span class="key">"food_id"</span>: <span class="num">101</span>, <span class="key">"pref_type"</span>: <span class="str">"P"</span> },  <span class="cm">// Preferred</span>\n    { <span class="key">"food_id"</span>: <span class="num">202</span>, <span class="key">"pref_type"</span>: <span class="str">"R"</span> },  <span class="cm">// Restricted</span>\n    { <span class="key">"food_id"</span>: <span class="num">303</span>, <span class="key">"pref_type"</span>: <span class="str">"A"</span> }   <span class="cm">// Allergy</span>\n  ]\n}',
+   res:'{\n  <span class="key">"message"</span>: <span class="str">"음식 선호/제한/알레르기 정보가 저장되었습니다."</span>,\n  <span class="key">"saved_count"</span>: <span class="num">3</span>\n}',
+   logic:["JWT에서 <code>user_id</code> 추출","요청된 <code>food_id</code> 목록이 <code>Food</code> 테이블에 존재하는지 검증","<code>pref_type</code> 유효값 검증 (<code>P</code> / <code>R</code> / <code>A</code>)","<code>UserFoodPreference</code> 테이블 UPSERT (중복 시 pref_type 업데이트)","<code>FoodPreference</code> 테이블에 preferred/restricted/allergy_food_id 동기화","저장 건수 반환"],
+   errors:[["400","pref_type 유효하지 않은 값"],["400","food_id 미존재"],["401","토큰 누락 또는 만료"],["500","DB 저장 실패"]]},
+
+  {id:12,name:"식단 추천 생성 API",cat:"meal",catLabel:"Meal",icon:"✨",method:"POST",endpoint:"/api/meal-recommendations/generate",jwt:true,
+   tables:["MealRecommendation","UserFoodPreference","Food"],desc:"끼니별 칼로리 배분(25/35/30/10%) + 알레르기 필터",
+   overview:"목표 칼로리를 끼니별로 배분(아침25/점심35/저녁30/간식10%)하고, 알레르기·제한 음식을 제외한 후 목표 영양소에 가장 근접한 식단을 추천합니다.",
+   req:'{\n  <span class="key">"date"</span>: <span class="str">"2026-06-02"</span>\n}',
+   res:'{\n  <span class="key">"recommendation_id"</span>: <span class="num">30</span>,\n  <span class="key">"total_calories"</span>: <span class="num">2157.5</span>,\n  <span class="key">"meals"</span>: {\n    <span class="key">"breakfast"</span>: { <span class="key">"calories"</span>: <span class="num">539.4</span>, <span class="key">"foods"</span>: [<span class="str">"통밀빵"</span>, <span class="str">"그릭요거트"</span>] },\n    <span class="key">"lunch"</span>:     { <span class="key">"calories"</span>: <span class="num">755.1</span>, <span class="key">"foods"</span>: [<span class="str">"닭가슴살"</span>, <span class="str">"현미밥"</span>] },\n    <span class="key">"dinner"</span>:    { <span class="key">"calories"</span>: <span class="num">647.3</span>, <span class="key">"foods"</span>: [<span class="str">"연어"</span>, <span class="str">"고구마"</span>] },\n    <span class="key">"snack"</span>:     { <span class="key">"calories"</span>: <span class="num">215.7</span>, <span class="key">"foods"</span>: [<span class="str">"아몬드"</span>] }\n  }\n}',
+   formula:'아침(breakfast) = 총 칼로리 × 25%\n점심(lunch)     = 총 칼로리 × 35%\n저녁(dinner)    = 총 칼로리 × 30%\n간식(snack)     = 총 칼로리 × 10%',
+   logic:["JWT에서 <code>user_id</code> 추출","영양소 목표 조회 (권장 칼로리, 단백질/지방/탄수화물)","<code>UserFoodPreference</code> 조회 → 선호(P)/제한(R)/알레르기(A) 분류","끼니별 칼로리 배분 (위 공식 참고)","<code>Food</code> 테이블에서 제한/알레르기 음식 제외 후 후보 조회","선호 음식 우선 배치 + 목표 영양소 최근접 조합 추천","<code>MealRecommendation</code> 저장 후 응답 반환"],
+   errors:[["400","date 누락 또는 형식 오류"],["401","토큰 누락 또는 만료"],["404","활동량/목표 데이터 미설정"],["500","추천 생성 실패"]]},
+
+  {id:13,name:"식단 기록 저장 API",cat:"meal",catLabel:"Meal",icon:"✏️",method:"POST",endpoint:"/api/meal-logs",jwt:true,
+   tables:["MealLog","Food"],desc:"(calories_per_100g ÷ 100) × amount 칼로리 자동 계산",
+   overview:"음식 ID와 섭취량(g)을 입력받아 칼로리를 자동 계산하고 끼니별 식단 기록으로 저장합니다.",
+   req:'{\n  <span class="key">"meal_date"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"meal_type"</span>: <span class="str">"lunch"</span>,  <span class="cm">// breakfast|lunch|dinner|snack</span>\n  <span class="key">"food_id"</span>: <span class="num">101</span>,\n  <span class="key">"amount"</span>: <span class="num">200.0</span>  <span class="cm">// 그램(g)</span>\n}',
+   res:'{\n  <span class="key">"meal_log_id"</span>: <span class="num">55</span>,\n  <span class="key">"meal_date"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"meal_type"</span>: <span class="str">"lunch"</span>,\n  <span class="key">"food_id"</span>: <span class="num">101</span>,\n  <span class="key">"amount"</span>: <span class="num">200.0</span>,\n  <span class="key">"calories"</span>: <span class="num">330.0</span>,\n  <span class="key">"message"</span>: <span class="str">"식단이 기록되었습니다."</span>\n}',
+   formula:'calories = (calories_per_100g ÷ 100) × amount\n<span style="color:#546e7a">// 예시: (165 ÷ 100) × 200 = 330 kcal</span>',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>Food</code> 테이블에서 <code>food_id</code> 조회 → <code>calories_per_100g</code> 획득","칼로리 계산 (위 공식 참고)","<code>MealLog</code> 테이블에 INSERT","저장된 기록 및 계산된 칼로리 반환"],
+   errors:[["400","필수 항목 누락"],["400","meal_type 유효하지 않은 값"],["401","토큰 누락 또는 만료"],["404","food_id 미존재"],["500","DB 저장 실패"]]},
+
+  {id:14,name:"식단 기록 조회 API",cat:"meal",catLabel:"Meal",icon:"📋",method:"GET",endpoint:"/api/meal-logs",jwt:true,
+   tables:["MealLog","Food"],desc:"날짜별 끼니 기록 + 당일 총 칼로리 집계",
+   overview:"특정 날짜의 식단 기록을 끼니별로 조회하고 당일 총 칼로리를 집계합니다. Food 테이블 JOIN으로 음식명을 포함합니다.",
+   req:'<span class="cm">// Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}\nQuery: ?date=2026-06-02',
+   res:'{\n  <span class="key">"date"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"total_calories"</span>: <span class="num">1450.0</span>,\n  <span class="key">"logs"</span>: [{\n    <span class="key">"meal_log_id"</span>: <span class="num">55</span>,\n    <span class="key">"meal_type"</span>: <span class="str">"lunch"</span>,\n    <span class="key">"food_name"</span>: <span class="str">"닭가슴살"</span>,\n    <span class="key">"amount"</span>: <span class="num">200.0</span>,\n    <span class="key">"calories"</span>: <span class="num">330.0</span>\n  }]\n}',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>MealLog</code>에서 <code>user_id + meal_date</code> 조건 조회","<code>Food</code> 테이블 JOIN → 음식명, 영양소 정보 추가","당일 총 칼로리 합산 계산","끼니별 분류 후 응답 반환"],
+   errors:[["400","date 형식 오류"],["401","토큰 누락 또는 만료"],["404","해당 날짜 기록 없음"],["500","서버 오류"]]},
+
+  {id:15,name:"운동 추천 조회 API",cat:"exercise",catLabel:"Exercise",icon:"🏋️",method:"GET",endpoint:"/api/exercise-recommendations",jwt:true,
+   tables:["ExerciseTemplate","Goal"],desc:"목표별 운동 전략 + ExerciseTemplate 필터링",
+   overview:"goal_type에 따라 운동 전략을 결정하고(diet:유산소60%+근력40%, bulk:웨이트80%, maintain:균형50%) 적합한 ExerciseTemplate을 반환합니다.",
+   req:'<span class="cm">// Request Body 없음 — Goal 데이터 자동 참조</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"goal_type"</span>: <span class="str">"diet"</span>,\n  <span class="key">"strategy"</span>: <span class="str">"유산소 비중 증가 + 근력운동 병행"</span>,\n  <span class="key">"recommendations"</span>: [\n    { <span class="key">"exercise_name"</span>: <span class="str">"러닝"</span>, <span class="key">"exercise_type"</span>: <span class="str">"cardio"</span>, <span class="key">"met_value"</span>: <span class="num">9.8</span> },\n    { <span class="key">"exercise_name"</span>: <span class="str">"스쿼트"</span>, <span class="key">"exercise_type"</span>: <span class="str">"weight"</span>, <span class="key">"sets"</span>: <span class="num">4</span>, <span class="key">"reps"</span>: <span class="num">12</span> }\n  ]\n}',
+   formula:'diet      → 유산소 60% / 웨이트 40%\nbulk      → 웨이트 80% / 유산소 20%\nmaintain  → 각 50%\nlean_mass → 웨이트 70% / 유산소 30%',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>Goal</code> 테이블에서 최신 <code>goal_type</code> 조회","목표별 운동 전략 결정 (위 비율 참고)","<code>ExerciseTemplate</code>에서 <code>goal_type</code> 일치 항목 조회","운동 목록 및 전략 정보 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","목표 데이터 미설정"],["500","서버 오류"]]},
+
+  {id:16,name:"운동 기록 저장 API",cat:"exercise",catLabel:"Exercise",icon:"📝",method:"POST",endpoint:"/api/exercise-logs",jwt:true,
+   tables:["ExerciseLog","ExerciseTemplate","BodyComposition"],desc:"MET × 체중 × 시간 → 소모 칼로리 자동 계산",
+   overview:"운동 템플릿 ID와 시간을 입력받아 MET 공식으로 소모 칼로리를 계산하고 운동 기록으로 저장합니다.",
+   req:'{\n  <span class="key">"template_id"</span>: <span class="num">5</span>,\n  <span class="key">"duration"</span>: <span class="num">60</span>,     <span class="cm">// 분(min)</span>\n  <span class="key">"sets"</span>: <span class="num">4</span>, <span class="key">"reps"</span>: <span class="num">12</span>, <span class="cm">// 웨이트 시 입력</span>\n  <span class="key">"weight"</span>: <span class="num">80.0</span>,   <span class="cm">// kg</span>\n  <span class="key">"exercise_date"</span>: <span class="str">"2026-06-02"</span>\n}',
+   res:'{\n  <span class="key">"exercise_id"</span>: <span class="num">40</span>,\n  <span class="key">"exercise_name"</span>: <span class="str">"스쿼트"</span>,\n  <span class="key">"duration"</span>: <span class="num">60</span>,\n  <span class="key">"sets"</span>: <span class="num">4</span>, <span class="key">"reps"</span>: <span class="num">12</span>, <span class="key">"weight"</span>: <span class="num">80.0</span>,\n  <span class="key">"calories_burned"</span>: <span class="num">375.0</span>,\n  <span class="key">"message"</span>: <span class="str">"운동 기록이 저장되었습니다."</span>\n}',
+   formula:'calories_burned = MET × weight(kg) × duration(hr)\n<span style="color:#546e7a">// 예시: 5.0 × 75 × (60 ÷ 60) = 375 kcal</span>',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>ExerciseTemplate</code>에서 <code>template_id</code> 조회 → <code>met_value</code> 획득","<code>BodyComposition</code>에서 최신 <code>weight</code> 조회","소모 칼로리 계산 (위 공식 참고)","<code>ExerciseLog</code> 테이블에 INSERT","저장된 운동 기록 및 소모 칼로리 반환"],
+   errors:[["400","template_id 또는 exercise_date 누락"],["401","토큰 누락 또는 만료"],["404","template_id 미존재"],["500","DB 저장 실패"]]},
+
+  {id:17,name:"운동 기록 조회 API",cat:"exercise",catLabel:"Exercise",icon:"📅",method:"GET",endpoint:"/api/exercise-logs",jwt:true,
+   tables:["ExerciseLog","ExerciseTemplate"],desc:"일별 운동 기록 + 총 소모 칼로리/시간 집계",
+   overview:"특정 날짜의 운동 기록을 ExerciseTemplate JOIN으로 운동명·유형 포함하여 조회하고, 총 소모 칼로리와 총 운동 시간을 집계합니다.",
+   req:'<span class="cm">// Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}\nQuery: ?date=2026-06-02\n       ?start_date=&end_date=  <span class="cm">// 기간 조회</span>',
+   res:'{\n  <span class="key">"date"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"total_calories_burned"</span>: <span class="num">725.0</span>,\n  <span class="key">"total_duration_min"</span>: <span class="num">95</span>,\n  <span class="key">"logs"</span>: [{\n    <span class="key">"exercise_name"</span>: <span class="str">"스쿼트"</span>,\n    <span class="key">"exercise_type"</span>: <span class="str">"weight"</span>,\n    <span class="key">"duration"</span>: <span class="num">60</span>, <span class="key">"sets"</span>: <span class="num">4</span>, <span class="key">"reps"</span>: <span class="num">12</span>,\n    <span class="key">"calories_burned"</span>: <span class="num">375.0</span>\n  }]\n}',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>ExerciseLog</code>에서 <code>user_id + exercise_date</code> 조건 조회","<code>ExerciseTemplate</code> JOIN → 운동명, 유형, MET 추가","총 소모 칼로리 및 총 운동 시간 집계","운동 기록 리스트 및 통계 반환"],
+   errors:[["400","date 형식 오류"],["401","토큰 누락 또는 만료"],["404","해당 날짜 기록 없음"],["500","서버 오류"]]},
+
+  {id:18,name:"진행도 분석 조회 API",cat:"analysis",catLabel:"Analysis",icon:"📉",method:"GET",endpoint:"/api/progress",jwt:true,
+   tables:["ProgressAnalysis","BodyComposition","ExerciseLog","Goal"],desc:"기간별 변화량 + 목표 달성률 자동 계산",
+   overview:"주간/월간/기간별 체중·체지방·근육량 변화량과 목표 달성률을 계산하여 ProgressAnalysis 테이블에 저장 후 반환합니다.",
+   req:'<span class="cm">// Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}\nQuery: ?period=weekly | monthly | custom\n       ?start_date=&end_date=  <span class="cm">// custom일 때 필수</span>',
+   res:'{\n  <span class="key">"analysis_date"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"weight_change"</span>: <span class="num">-2.0</span>,\n  <span class="key">"body_fat_change"</span>: <span class="num">-1.5</span>,\n  <span class="key">"muscle_change"</span>: <span class="num">0.8</span>,\n  <span class="key">"goal_achievement_rate"</span>: <span class="num">75.0</span>,\n  <span class="key">"exercise_count"</span>: <span class="num">18</span>\n}',
+   formula:'변화량 = 현재 측정값 − 기간 시작 측정값\ngoal_achievement_rate = (실제 변화 ÷ 목표 변화) × 100',
+   logic:["JWT에서 <code>user_id</code> 추출, <code>period</code> 기반 조회 기간 설정","<code>BodyComposition</code>에서 기간 내 첫/마지막 측정값 조회","변화량 계산: 현재 측정값 − 기간 시작 측정값","<code>ExerciseLog</code>에서 기간 내 운동 횟수 집계","목표 달성률 계산 (위 공식 참고)","<code>ProgressAnalysis</code> 테이블 INSERT 후 결과 반환"],
+   errors:[["400","유효하지 않은 period 값"],["401","토큰 누락 또는 만료"],["404","분석할 데이터 부족"],["500","서버 오류"]]},
+
+  {id:19,name:"대시보드 요약 조회 API",cat:"analysis",catLabel:"Analysis",icon:"🖥️",method:"GET",endpoint:"/api/dashboard/summary",jwt:true,
+   tables:["MealLog","ExerciseLog","BodyComposition","Goal","Activity"],desc:"오늘 섭취/소모 칼로리 + 주간 목표 달성률 집계",
+   overview:"오늘 날짜 기준 섭취 칼로리, 소모 칼로리, 운동 횟수, 체중 변화, 권장 칼로리, 주간 목표 달성률을 통합 집계합니다.",
+   req:'<span class="cm">// Request Body 없음 — 오늘 날짜 기준 자동 집계</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"today"</span>: <span class="str">"2026-06-02"</span>,\n  <span class="key">"today_calories_intake"</span>: <span class="num">1450.0</span>,\n  <span class="key">"today_calories_burned"</span>: <span class="num">725.0</span>,\n  <span class="key">"today_exercise_count"</span>: <span class="num">2</span>,\n  <span class="key">"weight_change_7days"</span>: <span class="num">-0.5</span>,\n  <span class="key">"recommended_calories"</span>: <span class="num">2157.5</span>,\n  <span class="key">"weekly_goal_achievement"</span>: {\n    <span class="key">"exercise"</span>: <span class="num">75</span>, <span class="key">"nutrition"</span>: <span class="num">82</span>, <span class="key">"calorie"</span>: <span class="num">68</span>\n  }\n}',
+   logic:["JWT에서 <code>user_id</code> 추출","오늘 날짜 기준 <code>MealLog</code> 집계 → 총 섭취 칼로리, 단백질 합산","오늘 날짜 기준 <code>ExerciseLog</code> 집계 → 운동 횟수, 소모 칼로리 합산","<code>BodyComposition</code> 최근 7일 → 체중 변화량 계산","<code>Goal / Activity</code> 조회 → 권장 칼로리 계산","주간 목표 달성률 계산 (운동/영양/칼로리 기준)","통합 요약 데이터 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","기본 프로필 미설정"],["500","서버 오류"]]},
+
+  {id:20,name:"마이페이지 조회 API",cat:"analysis",catLabel:"Analysis",icon:"👤",method:"GET",endpoint:"/api/users/mypage",jwt:true,
+   tables:["User","BodyComposition","Goal","ProgressAnalysis","UserFoodPreference","MealLog","ExerciseLog"],desc:"프로필·체성분·목표·선호음식·최근활동 통합 조회",
+   overview:"사용자의 프로필, 최신 체성분, 목표 및 달성률, 음식 선호 정보, 최근 활동 기록을 단일 API로 통합 반환합니다.",
+   req:'<span class="cm">// Request Body 없음</span>\nAuthorization: Bearer {JWT_TOKEN}',
+   res:'{\n  <span class="key">"profile"</span>: { <span class="key">"user_id"</span>: <span class="num">1</span>, <span class="key">"name"</span>: <span class="str">"김건강"</span> },\n  <span class="key">"body_composition"</span>: { <span class="key">"weight"</span>: <span class="num">72.5</span>, <span class="key">"bmi"</span>: <span class="num">23.67</span> },\n  <span class="key">"goal"</span>: { <span class="key">"goal_type"</span>: <span class="str">"diet"</span>, <span class="key">"goal_achievement_rate"</span>: <span class="num">75.0</span> },\n  <span class="key">"food_preferences"</span>: {\n    <span class="key">"preferred"</span>:  [<span class="str">"닭가슴살"</span>, <span class="str">"현미"</span>],\n    <span class="key">"restricted"</span>: [<span class="str">"밀가루"</span>],\n    <span class="key">"allergies"</span>:  [<span class="str">"견과류"</span>]\n  },\n  <span class="key">"recent_activities"</span>: {\n    <span class="key">"exercise_streak_days"</span>: <span class="num">7</span>\n  }\n}',
+   logic:["JWT에서 <code>user_id</code> 추출","<code>User</code> 테이블 조회 → 기본 프로필 (<code>password_hash</code> 제외)","<code>BodyComposition</code> 최신 1건 → BMI, 체지방률, 체중","<code>Goal + ProgressAnalysis</code> 최신 1건 → 목표 및 달성률","<code>UserFoodPreference</code> 조회 → P/R/A 분류 후 <code>Food</code> JOIN으로 음식명 매핑","<code>MealLog / ExerciseLog</code> 최근 기록 날짜 및 연속 운동 일수 계산","통합 마이페이지 데이터 반환"],
+   errors:[["401","토큰 누락 또는 만료"],["404","사용자 미존재"],["500","서버 오류"]]}
+];
+
+const CAT = {
+  auth:     { label: "Auth",           cls: "badge-auth" },
+  goal:     { label: "Goal & Activity",cls: "badge-goal" },
+  body:     { label: "Body",           cls: "badge-body" },
+  meal:     { label: "Meal",           cls: "badge-meal" },
+  exercise: { label: "Exercise",       cls: "badge-exercise" },
+  analysis: { label: "Analysis",       cls: "badge-analysis" }
+};
+
+let currentFilter = 'all';
+
+function renderDB(list) {
+  const body = document.getElementById('db-body');
+  body.innerHTML = '';
+  list.forEach(api => {
+    const row = document.createElement('div');
+    row.className = 'db-row';
+    const tables = api.tables.slice(0, 2).join(', ') + (api.tables.length > 2 ? ' …' : '');
+    row.innerHTML = `
+      <div class="db-cell cell-name">
+        <span class="cell-name-icon">${api.icon}</span>
+        <span class="cell-name-text">${api.name}</span>
+      </div>
+      <div class="db-cell"><span class="badge ${CAT[api.cat].cls}">${CAT[api.cat].label}</span></div>
+      <div class="db-cell"><span class="method method-${api.method}">${api.method}</span></div>
+      <div class="db-cell"><span class="endpoint-text">${api.endpoint}</span></div>
+      <div class="db-cell" style="justify-content:center">
+        <span class="jwt-icon ${api.jwt ? 'jwt-on' : 'jwt-off'}">${api.jwt ? '🔒' : '🔓'}</span>
+      </div>
+      <div class="db-cell"><span class="table-text">${tables}</span></div>
+      <div class="db-cell"><span class="status-done">✓ Done</span></div>`;
+    row.onclick = () => openDetail(api.id);
+    body.appendChild(row);
+  });
+}
+
+function switchTab(t) {
+  document.getElementById('tab-db').classList.toggle('active', t === 'db');
+  document.getElementById('tab-filter').classList.toggle('active', t === 'filter');
+  document.getElementById('filter-bar').classList.toggle('visible', t === 'filter');
+}
+
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const list = cat === 'all' ? APIS : APIS.filter(a => a.cat === cat);
+  renderDB(list);
+  document.getElementById('db-view').classList.remove('hidden');
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('detail-view').innerHTML = '';
+}
+
+function openDetail(id) {
+  const api = APIS.find(a => a.id === id);
+  const dv = document.getElementById('detail-view');
+
+  const errRows = api.errors.map(([code, msg]) =>
+    `<tr><td class="e${code}">${code}</td><td>${msg}</td></tr>`).join('');
+
+  const logicItems = api.logic.map((l, i) =>
+    `<div class="logic-item"><span class="logic-num">${i+1}</span><span class="logic-text">${l}</span></div>`
+  ).join('');
+
+  const tagsList = api.tables.map(t => `<span class="tag">⊡ ${t}</span>`).join('');
+
+  const formulaSection = api.formula ? `
+    <div class="section">
+      <div class="section-title">⚡ Formula</div>
+      <div class="formula">${api.formula}</div>
+    </div>` : '';
+
+  dv.innerHTML = `
+    <button class="back-btn" onclick="closeDetail()">
+      ← Back to database
+    </button>
+
+    <div class="detail-header">
+      <div class="detail-title">
+        <span>${api.icon}</span>
+        ${api.name}
+      </div>
+      <div class="detail-meta">
+        <span class="badge ${CAT[api.cat].cls}">${CAT[api.cat].label}</span>
+        <span class="meta-pill"><span class="method method-${api.method}">${api.method}</span></span>
+        <span class="meta-pill"><code>${api.endpoint}</code></span>
+        <span class="meta-pill">${api.jwt ? '🔒 JWT 필요' : '🔓 JWT 불필요'}</span>
+        <span class="status-done">✓ Done</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">📌 Overview</div>
+      <div class="prop-table">
+        <div class="prop-row">
+          <div class="prop-key">기능 설명</div>
+          <div class="prop-val">${api.overview}</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">Method</div>
+          <div class="prop-val"><span class="method method-${api.method}">${api.method}</span></div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">Endpoint</div>
+          <div class="prop-val"><code>${api.endpoint}</code></div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">JWT 인증</div>
+          <div class="prop-val">${api.jwt ? '🔒 Authorization: Bearer {token}' : '🔓 불필요'}</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">관련 테이블</div>
+          <div class="prop-val"><div class="tag-list">${tagsList}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title">📤 Request</div>
+        <div class="code-block">${api.req}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">📥 Response — 200 OK</div>
+        <div class="code-block">${api.res}</div>
+      </div>
+    </div>
+
+    ${formulaSection}
+
+    <div class="section">
+      <div class="section-title">⚙️ Processing Logic</div>
+      <div class="logic-list">${logicItems}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">⚠️ Error Responses</div>
+      <table class="error-tbl">
+        <thead><tr><th>Status</th><th>설명</th></tr></thead>
+        <tbody>${errRows}</tbody>
+      </table>
+    </div>`;
+
+  document.getElementById('db-view').classList.add('hidden');
+  dv.classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeDetail() {
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('detail-view').innerHTML = '';
+  document.getElementById('db-view').classList.remove('hidden');
+}
+
+// Init
+renderDB(APIS);
+</script>
+</body>
+</html>
